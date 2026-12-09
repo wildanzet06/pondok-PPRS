@@ -328,7 +328,8 @@ class Tagihan_model extends CI_Model {
                 FROM cbt_tagihan t
                 JOIN cbt_jenis_tagihan j ON j.id = t.jenis_id
                 LEFT JOIN master_siswa s ON s.id_siswa = t.siswa_id
-                WHERE 1 = 1";
+                WHERE 1 = 1
+                  AND s.id_siswa IS NOT NULL";
         $bind = array();
 
         if (!empty($filter['id'])) {
@@ -344,11 +345,41 @@ class Tagihan_model extends CI_Model {
             $bind[] = (int) $filter['jenis_id'];
         }
         if (!empty($filter['unit_id'])) {
-            // unit_id = 0 berarti tagihan berlaku untuk semua unit, jadi tetap
-            // ikut tampil bila dipilih unit tertentu. Tagihan lama yang dibuat
-            // sebelum jenisnya diberi unit juga ikut (unit_id = 0).
-            $sql .= " AND (t.unit_id = ? OR t.unit_id = 0)";
-            $bind[] = (int) $filter['unit_id'];
+            // Tagihan yang sudah punya unit tampil di tab unit tersebut.
+            // Tagihan lama (unit_id = 0, "semua unit") hanya tampil di tab
+            // unit tempat siswanya terdaftar; siswa tanpa data keanggotaan
+            // tetap dianggap MTs seperti aturan lama.
+            $unit_id = (int) $filter['unit_id'];
+            if ($this->db->table_exists('master_siswa_unit')) {
+                $sql .= " AND (
+                    t.unit_id = ?
+                    OR (
+                        t.unit_id = 0
+                        AND (
+                            EXISTS (
+                                SELECT 1 FROM master_siswa_unit su
+                                WHERE su.siswa_id = t.siswa_id
+                                  AND su.unit_id = ?
+                                  AND su.status = 1
+                            )
+                            OR (
+                                ? = 1
+                                AND NOT EXISTS (
+                                    SELECT 1 FROM master_siswa_unit su2
+                                    WHERE su2.siswa_id = t.siswa_id
+                                      AND su2.status = 1
+                                )
+                            )
+                        )
+                    )
+                )";
+                $bind[] = $unit_id;
+                $bind[] = $unit_id;
+                $bind[] = $unit_id;
+            } else {
+                $sql .= " AND (t.unit_id = ? OR t.unit_id = 0)";
+                $bind[] = $unit_id;
+            }
         }
         if (!empty($filter['bulan'])) {
             $sql .= " AND t.periode_bulan = ?";
