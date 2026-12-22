@@ -123,7 +123,7 @@ $unit_label = array('mts' => 'MTs', 'madin' => 'Madin', 'tpq' => 'TPQ');
                             </div>
                         <?php else: ?>
                             <div class="form-group col-12 col-md-4 text-muted small mb-2">
-                                <i class="fas fa-info-circle mr-1"></i> Presensi TPQ cukup sekali per hari (tanpa jam pelajaran).
+                                <i class="fas fa-info-circle mr-1"></i> Presensi Madin/TPQ cukup sekali per hari (tanpa jam pelajaran).
                             </div>
                         <?php endif; ?>
                     </form>

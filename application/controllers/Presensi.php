@@ -120,7 +120,7 @@ class Presensi extends CI_Controller {
         if (!$this->_tanggal_valid($tanggal)) $tanggal = date('Y-m-d');
 
         // Jumlah jam mengikuti pengaturan jadwal kelas yang dipilih.
-        // TPQ cukup satu sesi per hari, jadi tidak memakai pilihan jam.
+        // Madin/TPQ cukup satu sesi per hari, jadi tidak memakai pilihan jam.
         $maks_jam    = $tanpa_jam ? 1 : self::MAKS_JAM;
         $kelas_valid = false;
         if ($kelas_id && $this->Presensi_model->kelas_valid($kelas_id, $tp->id_tp, $smt->id_smt, $unit)) {
