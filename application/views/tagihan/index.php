@@ -19,21 +19,30 @@ $qs_filter = http_build_query(array_filter($filter));
                 </div>
                 <div class="col-12 col-lg-7">
                     <div class="page-aksi">
-                        <a href="<?= site_url('pembayaran/export_tagihan?' . $qs_filter); ?>" class="btn btn-success">
-                            <i class="fas fa-file-excel"></i> Ekspor Excel
-                        </a>
-                        <a href="<?= site_url('pembayaran/tunai'); ?>" class="btn btn-success">
-                            <i class="fas fa-money-bill-wave"></i> Pembayaran Tunai
-                        </a>
                         <a href="<?= site_url('tagihan/buat'); ?>" class="btn btn-primary">
                             <i class="fas fa-plus"></i> Buat Tagihan
                         </a>
-                        <a href="<?= site_url('tagihan/jenis'); ?>" class="btn btn-secondary">
-                            <i class="fas fa-tags"></i> Jenis Tagihan
-                        </a>
-                        <a href="<?= site_url('tagihan/keringanan'); ?>" class="btn btn-secondary">
-                            <i class="fas fa-hand-holding-heart"></i> Keringanan Siswa
-                        </a>
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-outline-secondary dropdown-toggle"
+                                    id="aksi-tagihan-lainnya" data-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false">
+                                Lainnya
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="aksi-tagihan-lainnya">
+                                <a href="<?= site_url('pembayaran/export_tagihan?' . $qs_filter); ?>" class="dropdown-item">
+                                    <i class="fas fa-file-excel mr-2"></i>Ekspor daftar tagihan ke Excel
+                                </a>
+                                <a href="<?= site_url('pembayaran/tunai'); ?>" class="dropdown-item">
+                                    <i class="fas fa-money-bill-wave mr-2"></i>Catat pembayaran tunai
+                                </a>
+                                <a href="<?= site_url('tagihan/jenis'); ?>" class="dropdown-item">
+                                    <i class="fas fa-tags mr-2"></i>Kelola jenis tagihan
+                                </a>
+                                <a href="<?= site_url('tagihan/keringanan'); ?>" class="dropdown-item">
+                                    <i class="fas fa-hand-holding-heart mr-2"></i>Atur keringanan siswa
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
