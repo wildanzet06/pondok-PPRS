@@ -152,7 +152,7 @@
                         'name': 'Keuangan', 'icon': 'fas fa-money-bill-wave', 'cbt': '1',
                         'submenu': [
                             // Disederhanakan: 2 menu utama, fitur tagihan diakses dari dalam Pembayaran SPP
-                            {'name': 'Pembayaran SPP', 'link': 'pembayaran', 'icon': 'fas fa-receipt'},
+                            {'name': 'SPP & Tagihan', 'link': 'pembayaran', 'icon': 'fas fa-receipt'},
                             {'name': 'Buku Kas', 'link': 'kas', 'icon': 'fas fa-cash-register'}
                         ]
                     },

@@ -36,6 +36,12 @@
                 </div>
             <?php endif; ?>
 
+            <div class="alert alert-info border">
+                <i class="fas fa-info-circle mr-1"></i>
+                Pembayaran SPP yang tercatat di menu <b>Pembayaran SPP</b> masuk ke Buku Kas secara otomatis.
+                Gunakan formulir di bawah hanya untuk pemasukan selain SPP atau pengeluaran agar SPP tidak tercatat dua kali.
+            </div>
+
             <div class="row">
                 <div class="col-12 col-sm-6 col-xl-3">
                     <div class="small-box bg-info">
@@ -78,7 +84,7 @@
             <div class="row">
                 <div class="col-12 col-lg-4">
                     <div class="card card-outline card-success">
-                        <div class="card-header"><h3 class="card-title mb-0">Catat Transaksi</h3></div>
+                        <div class="card-header"><h3 class="card-title mb-0">Catat pemasukan lain / pengeluaran</h3></div>
                         <?= form_open('kas/simpan'); ?>
                             <div class="card-body">
                                 <div class="form-group">

@@ -29,10 +29,10 @@ $qs_filter = http_build_query(array_filter($filter));
                             <i class="fas fa-plus"></i> Buat Tagihan
                         </a>
                         <a href="<?= site_url('tagihan/jenis'); ?>" class="btn btn-secondary">
-                            <i class="fas fa-tags"></i> Jenis
+                            <i class="fas fa-tags"></i> Jenis Tagihan
                         </a>
                         <a href="<?= site_url('tagihan/keringanan'); ?>" class="btn btn-secondary">
-                            <i class="fas fa-hand-holding-heart"></i> Keringanan
+                            <i class="fas fa-hand-holding-heart"></i> Keringanan Siswa
                         </a>
                     </div>
                 </div>

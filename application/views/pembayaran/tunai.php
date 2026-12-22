@@ -348,6 +348,12 @@
                     tahun: $('#f-tahun').val(),
                     cetak: cetak ? 1 : 0
                 };
+                var tujuanKonfirmasi = tanpaTagihan()
+                    ? ('SPP ' + $('#f-bulan').val() + ' ' + $('#f-tahun').val())
+                    : tagihanAktif.label;
+                var konfirmasi = 'Simpan pembayaran ' + rupiah(jumlah) + ' untuk ' + siswaAktif.nama +
+                    ' (' + tujuanKonfirmasi + ')? Pembayaran akan langsung tercatat pada tagihan dan laporan SPP.';
+                if (!window.confirm(konfirmasi)) { return; }
                 data[CSRF.name] = CSRF.hash;
 
                 var $btn = cetak ? $('#btn-simpan-cetak') : $('#btn-simpan');

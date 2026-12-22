@@ -126,6 +126,16 @@
                                  </div>
                              </div>
 
+                            <div class="callout callout-primary" id="ringkasan-nominal">
+                                <b>Ringkasan tagihan</b>
+                                <div id="estimasi-sasaran" class="small text-muted">Memuat jumlah siswa sasaran...</div>
+                                <div><b>Perkiraan total: <span id="estimasi-total">—</span></b></div>
+                                <small class="text-muted">
+                                    Perkiraan sebelum siswa yang sudah memiliki tagihan sama dilewati.
+                                    Nominal seikhlasnya ditentukan saat pembayaran.
+                                </small>
+                            </div>
+
                              <?php if ($aktif_tersedia && !empty($daftar_kelas)): ?>
                             <div class="form-group" id="grup_kelas">
                                 <label>Kelas <small class="text-muted">(hanya berlaku untuk "siswa aktif")</small></label>
@@ -184,6 +194,8 @@
         var daftar = document.getElementById('daftar-sasaran');
         var jumlah = document.getElementById('jumlah-sasaran');
         var keterangan = document.getElementById('ket-sasaran');
+        var estimasiSasaran = document.getElementById('estimasi-sasaran');
+        var sasaranTermuat = false;
         if (!jenis) return;
 
         var idUnitMts = <?= (int) $unit_mts; ?>;
@@ -208,6 +220,7 @@
 
         function muatSasaran() {
             if (!unit || !daftar) return;
+            sasaranTermuat = false;
             var unitId = unit.value;
             var radioAktif = form.querySelector('input[name="target"][value="aktif"]');
             var bisaAktif = !!radioAktif && (unitId === '0' || unitId === String(idUnitMts));
@@ -225,6 +238,7 @@
                 $('#hit-aktif').text(res.total_aktif);
                 $('#hit-semua').text(res.total_semua);
                 if (jumlah) jumlah.textContent = res.total;
+                sasaranTermuat = true;
                 if (keterangan) keterangan.textContent = res.target === 'aktif'
                     ? 'siswa aktif di kelas'
                     : 'semua siswa di unit ' + res.unit_nama;
@@ -246,9 +260,12 @@
                     }
                 }
                 daftar.innerHTML = html;
+                perbaruiEstimasi();
             }).fail(function () {
                 if (xhr !== xhrSasaran) return;
                 daftar.innerHTML = '<div class="text-danger small">Gagal memuat daftar siswa.</div>';
+                if (estimasiSasaran) estimasiSasaran.textContent = 'Daftar sasaran belum berhasil dimuat.';
+                document.getElementById('estimasi-total').textContent = 'Belum tersedia';
             });
         }
 
@@ -264,6 +281,28 @@
                 if (o.selected && !o.hidden) adaTerpilih = true;
             }
             if (!adaTerpilih && kelas.value !== '0') kelas.value = '0';
+        }
+
+        function perbaruiEstimasi() {
+            var totalSiswa = parseInt(jumlah ? jumlah.textContent : '0', 10) || 0;
+            var opsi = jenis.options[jenis.selectedIndex];
+            var seikhlas = opsi.getAttribute('data-seikhlas') === '1';
+            var targetRadio = form.querySelector('input[name="target"]:checked');
+            var targetNama = targetRadio && targetRadio.value === 'aktif'
+                ? 'siswa aktif di kelas'
+                : 'semua siswa di unit';
+            var nominal = parseInt(nom.value, 10) || 0;
+            if (estimasiSasaran) {
+                var kelasNama = targetRadio && targetRadio.value === 'aktif' && kelas
+                    ? ' — ' + kelas.options[kelas.selectedIndex].text
+                    : '';
+                estimasiSasaran.textContent =
+                    totalSiswa + ' ' + targetNama + kelasNama + ' akan diproses.';
+            }
+            document.getElementById('estimasi-total').textContent = seikhlas
+                ? 'Ditentukan saat pembayaran'
+                : 'Rp ' + (totalSiswa * nominal).toLocaleString('id-ID') +
+                    ' (' + totalSiswa + ' × Rp ' + nominal.toLocaleString('id-ID') + ')';
         }
 
         function sesuaikan() {
@@ -284,20 +323,37 @@
             }
             sesuaikanKelas();
             muatSasaran();
+            perbaruiEstimasi();
         }
 
         jenis.addEventListener('change', sesuaikan);
         if (unit) unit.addEventListener('change', function () { sesuaikanKelas(); muatSasaran(); });
         if (kelas) kelas.addEventListener('change', muatSasaran);
+        nom.addEventListener('input', perbaruiEstimasi);
         Array.prototype.forEach.call(form.querySelectorAll('input[name="target"]'), function (radio) {
             radio.addEventListener('change', muatSasaran);
         });
         sesuaikan();
 
         form.addEventListener('submit', function (e) {
+            if (!sasaranTermuat) {
+                e.preventDefault();
+                alert('Daftar siswa sasaran belum berhasil dimuat. Periksa pilihan unit/kelas dan coba lagi.');
+                return;
+            }
             var opt  = jenis.options[jenis.selectedIndex];
             var teks = opt.text.replace(/\s+/g, ' ').trim();
-            if (!confirm('Buat tagihan "' + teks + '" sekarang?')) {
+            var unitNama = unit ? unit.options[unit.selectedIndex].text : 'unit terpilih';
+            var jumlahSiswa = parseInt(jumlah ? jumlah.textContent : '0', 10) || 0;
+            var targetRadio = form.querySelector('input[name="target"]:checked');
+            var targetNama = targetRadio && targetRadio.value === 'aktif'
+                ? ('siswa aktif di kelas' + (kelas ? ' ' + kelas.options[kelas.selectedIndex].text : ''))
+                : 'semua siswa di unit';
+            var total = opt.getAttribute('data-seikhlas') === '1'
+                ? 'nominal ditentukan saat pembayaran'
+                : ('perkiraan total Rp ' + ((parseInt(nom.value, 10) || 0) * jumlahSiswa).toLocaleString('id-ID'));
+            if (!confirm('Buat "' + teks + '" untuk ' + jumlahSiswa + ' ' + targetNama +
+                ' di ' + unitNama + ' (' + total + ')? Siswa yang sudah memiliki tagihan sama akan dilewati.')) {
                 e.preventDefault();
             }
         });

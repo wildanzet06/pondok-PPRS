@@ -16,6 +16,9 @@
                         <a href="<?= site_url('pembayaran/tunai'); ?>" class="btn btn-success">
                             <i class="fas fa-money-bill-wave"></i> Input Tunai
                         </a>
+                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-primary">
+                            <i class="fas fa-file-invoice-dollar"></i> Tagihan
+                        </a>
                         <a href="<?= site_url('pembayaran/laporan'); ?>" class="btn btn-info">
                             <i class="fa fa-file-text"></i> Laporan
                         </a>
@@ -25,8 +28,8 @@
                         <a href="<?= site_url('pembayaran/export_laporan'); ?>" class="btn btn-success">
                             <i class="fa fa-file-excel-o"></i> Ekspor Excel
                         </a>
-                        <a href="<?= site_url('pembayaran/setting_spp'); ?>" class="btn btn-outline-primary" title="Setting Rekening" aria-label="Setting Rekening">
-                            <i class="fas fa-cog" style="margin-right:0"></i>
+                        <a href="<?= site_url('pembayaran/setting_spp'); ?>" class="btn btn-outline-primary">
+                            <i class="fas fa-university"></i> Rekening Bank
                         </a>
                     </div>
                 </div>
