@@ -14,66 +14,82 @@
 .page-aksi {
     display: flex;
     flex-wrap: wrap;
-    align-items: stretch;
-    margin: -.25rem;
+    align-items: center;
+    gap: .5rem;
 }
 
 .page-aksi > .btn,
 .page-aksi > .btn-group,
-.page-aksi > form {
-    margin: .25rem;
-}
-
-.page-aksi > .btn {
-    /* Dua tombol per baris di HP; tombol yang sendirian memenuhi barisnya. */
-    flex: 1 1 calc(50% - .5rem);
+.page-aksi > form,
+.page-aksi > .dropdown {
+    flex: 0 1 auto;
     min-width: 0;
-    white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: .85rem;
-    padding: .375rem .5rem;
 }
 
-.page-aksi > .btn i {
+.page-aksi > .btn:not(.btn-tool):not(.btn-icon) i {
     margin-right: .35rem;
 }
 
-.page-aksi > form > .btn {
+.page-aksi > form > .btn:not(.btn-tool):not(.btn-icon) {
     width: 100%;
+}
+
+.page-aksi .btn-tool {
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    max-width: 2.75rem;
+}
+
+.page-aksi > .btn-icon {
+    flex: 0 1 auto;
 }
 
 @media (min-width: 768px) {
     .page-aksi {
         justify-content: flex-end;
     }
-
-    .page-aksi > .btn {
-        flex: 0 0 auto;
-        max-width: none;
-        font-size: .875rem;
-        padding: .375rem .75rem;
-    }
 }
 
 /* Label tombol panjang: di layar sempit teks boleh turun baris agar tidak
    terpotong, dan varian .page-aksi-tumpuk membuat tiap tombol satu baris penuh. */
 @media (max-width: 575.98px) {
-    .page-aksi > .btn {
-        white-space: normal;
-        line-height: 1.2;
-        padding: .45rem .5rem;
+    .page-aksi > .btn:not(.btn-xs):not(.btn-tool),
+    .page-aksi > form > .btn:not(.btn-xs):not(.btn-tool),
+    .page-aksi > .dropdown > .btn:not(.btn-xs):not(.btn-tool),
+    .content-header .text-right > .btn:not(.btn-xs):not(.btn-tool),
+    .content-header .float-right > .btn:not(.btn-xs):not(.btn-tool),
+    .content-header .pull-right > .btn:not(.btn-xs):not(.btn-tool),
+    .content-header .text-right > button.btn[aria-label],
+    .content-header .float-right > button.btn[aria-label],
+    .content-header .pull-right > button.btn[aria-label],
+    .page-aksi > button.btn[aria-label],
+    .content-header .text-right > form > .btn:not(.btn-xs),
+    .content-header .float-right > form > .btn:not(.btn-xs),
+    .content-header .pull-right > form > .btn:not(.btn-xs) {
+        min-height: 2.75rem;
+    }
+
+    .page-aksi .btn-tool,
+    .content-header .btn-tool,
+    .page-aksi button.btn[aria-label],
+    .content-header button.btn[aria-label],
+    .content-header .text-right > button.btn[aria-label],
+    .content-header .float-right > button.btn[aria-label],
+    .content-header .pull-right > button.btn[aria-label] {
+        flex: 0 0 2.75rem !important;
+        width: 2.75rem;
+        height: 2.75rem;
+        max-width: 2.75rem;
+        padding: .375rem;
     }
 
     .page-aksi-tumpuk {
-        margin: 0;
+        align-items: stretch;
     }
 
-    .page-aksi-tumpuk > .btn {
+    .page-aksi-tumpuk > .btn:not(.btn-tool):not(.btn-icon) {
         flex: 1 1 100%;
-        max-width: 100%;
-        margin: .25rem 0;
     }
 }
 
@@ -85,14 +101,15 @@
 .content-header .pull-right {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
-    margin: -.25rem;
+    gap: .5rem;
 }
 
 .content-header .text-right > *,
 .content-header .float-right > *,
 .content-header .pull-right > * {
-    margin: .25rem;
+    margin: 0;
 }
 
 @media (max-width: 575.98px) {
@@ -102,15 +119,27 @@
     .content-header .float-right > form,
     .content-header .pull-right > .btn,
     .content-header .pull-right > form {
-        flex: 1 1 calc(50% - .5rem);
-        text-align: center;
+        flex: 0 1 auto;
     }
 
     .content-header .text-right > form > .btn,
     .content-header .float-right > form > .btn,
     .content-header .pull-right > form > .btn {
-        width: 100%;
+        width: auto;
     }
+}
+
+.content-header .btn-tool,
+.page-aksi .btn-tool,
+.page-aksi button.btn[aria-label],
+.content-header button.btn[aria-label],
+.content-header .text-right > button.btn[aria-label],
+.content-header .float-right > button.btn[aria-label],
+.content-header .pull-right > button.btn[aria-label] {
+    flex: 0 0 2.75rem !important;
+    width: 2.75rem;
+    height: 2.75rem;
+    max-width: 2.75rem;
 }
 
 /* ------------------------------------------------------------------
@@ -144,6 +173,10 @@
     margin-left: 0;
 }
 
+.card-header .card-tools > form > .btn {
+    width: 100%;
+}
+
 @media (max-width: 575.98px) {
     .card-header {
         padding: .5rem .75rem;
@@ -161,14 +194,18 @@
         margin-right: .35rem;
     }
 
-    /* Tombol toolbar: dua kolom sama lebar agar tidak berantakan di HP. */
-    .card-header .card-tools > .btn,
-    .card-header .card-tools > .btn-group {
-        flex: 1 1 calc(50% - .35rem);
-        margin: 0 0 .35rem;
+    /* Keep toolbar controls at their natural width so they wrap cleanly. */
+    .card-header .card-tools > .btn:not(.btn-tool):not(.btn-icon),
+    .card-header .card-tools > .btn-group,
+    .card-header .card-tools > form {
+        flex: 0 1 auto;
+        margin: 0;
         white-space: normal;
         line-height: 1.2;
-        padding: .4rem .45rem;
+    }
+
+    .card-header .card-tools > form > .btn {
+        width: 100%;
     }
 }
 

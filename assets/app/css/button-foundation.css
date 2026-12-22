@@ -1,0 +1,58 @@
+/* Consistent sizing for actual buttons and .btn links across app layouts. */
+.btn {
+    min-height: 2.5rem;
+    line-height: 1.25;
+    vertical-align: middle;
+}
+
+.btn:not(.btn-sm):not(.btn-lg):not(.btn-xs) {
+    padding: .45rem .8rem;
+}
+
+.btn.btn-sm {
+    min-height: 2.25rem;
+    padding: .3rem .65rem;
+}
+
+.btn.btn-lg {
+    min-height: 2.75rem;
+    padding: .55rem 1rem;
+}
+
+.btn.btn-xs {
+    min-height: 1.875rem;
+    padding: .18rem .4rem;
+}
+
+.table .btn-sm,
+.table .btn-xs {
+    min-height: 1.875rem;
+}
+
+button.btn:not(.btn-block),
+a.btn:not(.btn-block) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn:focus-visible {
+    outline: 3px solid rgba(47, 111, 189, .35);
+    outline-offset: 2px;
+}
+
+.btn.btn-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: .375rem;
+}
+
+@media (max-width: 575.98px) {
+    .btn.btn-tool {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
