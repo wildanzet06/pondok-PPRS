@@ -273,14 +273,17 @@ class Akun extends CI_Controller {
             return;
         }
 
-        // Email mengikuti aturan Usersiswa::aktifkan agar akun lama yang mengambang
-        // tidak menghalangi pendaftaran siswa dengan NIS yang sama.
+        // Hindari bentrok email tanpa menghapus akun user lain (admin/guru/siswa lain).
         $email = $siswa->nis . '@siswa.com';
         $lama = $this->db->get_where('users', array('email' => $email))->row();
-        if ($lama && !$this->ion_auth->delete_user($lama->id)) {
-            $this->output->set_content_type('application/json')
-                ->set_output(json_encode(array('status' => false, 'msg' => 'Akun lama tidak dapat dihapus.')));
-            return;
+        if ($lama) {
+            $email = $username . '@siswa.com';
+            $lama_alt = $this->db->get_where('users', array('email' => $email))->row();
+            if ($lama_alt) {
+                $this->output->set_content_type('application/json')
+                    ->set_output(json_encode(array('status' => false, 'msg' => 'Email akun sudah digunakan pengguna lain.')));
+                return;
+            }
         }
 
         $nama = preg_split('/\s+/', trim((string) $siswa->nama));
