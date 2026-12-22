@@ -53,6 +53,7 @@ class Pembayaran extends CI_Controller {
         $data['tp_active']  = $this->dashboard->getTahunActive();
         $data['smt']        = $this->dashboard->getSemester();
         $data['smt_active'] = $this->dashboard->getSemesterActive();
+        $data['total_pending'] = $this->Pembayaran_model->count_by_status('pending', 'transfer_manual');
 
         return $data;
     }
@@ -213,11 +214,42 @@ class Pembayaran extends CI_Controller {
         // Transaksi Midtrans yang tidak dibayar > 24 jam otomatis dianggap gagal
         $this->Pembayaran_model->expire_pending_midtrans(24);
 
+        $tab = (string) $this->input->get('tab');
+        if (!in_array($tab, array('pending', 'riwayat'), true)) {
+            $tab = 'ringkasan';
+        }
+        $filter = array();
+        if ($tab === 'pending') {
+            $filter['status'] = 'pending';
+            $filter['metode'] = 'transfer_manual';
+        } elseif ($tab === 'riwayat') {
+            $filter['statuses'] = array('success', 'failed');
+            $filter['bulan'] = trim((string) $this->input->get('bulan'));
+            $filter['tahun'] = preg_match('/^\d{4}$/', (string) $this->input->get('tahun'))
+                ? (int) $this->input->get('tahun') : '';
+            $filter['unit_id'] = (int) $this->input->get('unit_id');
+        }
+
         $data = $this->_admin_data('Pembayaran SPP');
-        $data['pembayaran']    = $this->Pembayaran_model->get_all_pembayaran();
-        $data['total_pending'] = $this->Pembayaran_model->count_by_status('pending');
+        $data['tab_pembayaran'] = $tab;
+        $data['filter_riwayat'] = array(
+            'bulan' => isset($filter['bulan']) ? $filter['bulan'] : '',
+            'tahun' => isset($filter['tahun']) ? $filter['tahun'] : '',
+            'unit_id' => isset($filter['unit_id']) ? $filter['unit_id'] : 0
+        );
+        $data['unit_riwayat'] = unit_pilihan(true);
+        $data['pembayaran']    = $this->Pembayaran_model->get_all_pembayaran($filter);
         $data['total_success'] = $this->Pembayaran_model->count_by_status('success');
         $data['total_revenue'] = $this->Pembayaran_model->get_total_revenue();
+        $bulan_ini = $this->Pembayaran_model->daftar_bulan[(int) date('n') - 1];
+        $transaksi_bulan_ini = $this->Pembayaran_model->get_laporan($bulan_ini, date('Y'), 'success');
+        $data['penerimaan_bulan_ini'] = array_sum(array_map(function ($row) {
+            return (float) $row->jumlah_bayar;
+        }, $transaksi_bulan_ini));
+        $tagihan_belum_lunas = $this->Tagihan_model->list_tagihan(array('status' => 'tunggakan'));
+        $data['total_belum_lunas'] = array_sum(array_map(function ($tagihan) {
+            return (float) $tagihan->sisa;
+        }, $tagihan_belum_lunas));
 
         $this->_render_admin('pembayaran/index', $data);
     }

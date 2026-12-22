@@ -17,6 +17,8 @@
         </div>
     </section>
 
+    <?php $this->load->view('pembayaran/_nav_tabs'); ?>
+
     <section class="content">
         <div class="container-fluid">
             <?php if($this->session->flashdata('success')): ?>

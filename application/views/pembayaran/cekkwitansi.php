@@ -63,7 +63,7 @@
                     </tr>
                     <tr>
                         <td class="kunci">Metode</td>
-                        <td class="nilai"><?= html_escape(ucfirst(str_replace('_', ' ', $bayar->metode_pembayaran))); ?></td>
+                        <td class="nilai"><?= $bayar->metode_pembayaran == 'transfer_manual' ? 'Transfer Bank' : ($bayar->metode_pembayaran == 'tunai' ? 'Tunai' : 'Midtrans'); ?></td>
                     </tr>
                     <tr>
                         <td class="kunci">Tanggal bayar</td>

@@ -15,11 +15,29 @@ class Pembayaran_model extends CI_Model {
         'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
     );
     
-    public function get_all_pembayaran() {
+    public function get_all_pembayaran($filter = array()) {
         $this->db->select('cbt_pembayaran_spp.*, master_siswa.nis, master_siswa.nama');
         $this->db->select($this->sql_untuk, FALSE);
         $this->db->from('cbt_pembayaran_spp');
         $this->db->join('master_siswa', 'master_siswa.id_siswa = cbt_pembayaran_spp.siswa_id', 'left');
+        $this->db->join('cbt_tagihan t', 't.id = cbt_pembayaran_spp.tagihan_id', 'left');
+        if (!empty($filter['statuses']) && is_array($filter['statuses'])) {
+            $this->db->where_in('cbt_pembayaran_spp.status_pembayaran', $filter['statuses']);
+        } elseif (!empty($filter['status'])) {
+            $this->db->where('cbt_pembayaran_spp.status_pembayaran', $filter['status']);
+        }
+        if (!empty($filter['metode'])) {
+            $this->db->where('cbt_pembayaran_spp.metode_pembayaran', $filter['metode']);
+        }
+        if (!empty($filter['bulan'])) {
+            $this->db->where('cbt_pembayaran_spp.bulan', $filter['bulan']);
+        }
+        if (!empty($filter['tahun'])) {
+            $this->db->where('cbt_pembayaran_spp.tahun', (int) $filter['tahun']);
+        }
+        if (!empty($filter['unit_id'])) {
+            $this->db->where('t.unit_id', (int) $filter['unit_id']);
+        }
         $this->db->order_by('cbt_pembayaran_spp.created_at', 'DESC');
         return $this->db->get()->result();
     }
@@ -32,8 +50,11 @@ class Pembayaran_model extends CI_Model {
         return $this->db->get('cbt_pembayaran_spp')->result();
     }
     
-    public function count_by_status($status) {
+    public function count_by_status($status, $metode = null) {
         $this->db->where('status_pembayaran', $status);
+        if ($metode) {
+            $this->db->where('metode_pembayaran', $metode);
+        }
         return $this->db->count_all_results('cbt_pembayaran_spp');
     }
     

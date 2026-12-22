@@ -21,6 +21,8 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
         </div>
     </section>
 
+    <?php $this->load->view('pembayaran/_nav_tabs'); ?>
+
     <section class="content">
         <div class="container-fluid">
 

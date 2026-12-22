@@ -64,7 +64,7 @@
                         <?php endif; ?>
                         <tr>
                             <td><strong>Metode Pembayaran</strong></td>
-                            <td>: <?= ucfirst(str_replace('_', ' ', $pembayaran->metode_pembayaran)); ?></td>
+                            <td>: <?= $pembayaran->metode_pembayaran == 'transfer_manual' ? 'Transfer Bank' : ($pembayaran->metode_pembayaran == 'tunai' ? 'Tunai' : 'Midtrans'); ?></td>
                         </tr>
                         <tr>
                             <td><strong>Tanggal Pembayaran</strong></td>

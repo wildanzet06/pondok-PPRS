@@ -1,7 +1,49 @@
 <?php
 $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
 $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
+$total_belum_dibayar = 0;
+foreach ($tagihan as $tagihan_ringkas) {
+    $total_belum_dibayar += (float) $tagihan_ringkas->sisa;
+}
+$jumlah_dicek = 0;
+foreach ($riwayat as $transaksi_ringkas) {
+    if ($transaksi_ringkas->status_pembayaran === 'pending'
+        && $transaksi_ringkas->metode_pembayaran === 'transfer_manual') {
+        $jumlah_dicek++;
+    }
+}
 ?>
+<style>
+    @media (max-width: 575.98px) {
+        .table-responsive.table-tagihan-siswa { overflow-x: visible; }
+        .table-tagihan-siswa thead { display: none; }
+        .table-tagihan-siswa tbody,
+        .table-tagihan-siswa tbody tr,
+        .table-tagihan-siswa tbody td { display: block; width: 100%; }
+        .table-tagihan-siswa tbody tr:not(.table-secondary) {
+            border: 1px solid #dee2e6;
+            border-radius: .35rem;
+            margin-bottom: .75rem;
+            padding: .35rem .65rem;
+        }
+        .table-tagihan-siswa tbody tr:not(.table-secondary) td {
+            border: 0;
+            border-bottom: 1px solid #f0f1f2;
+            padding: .4rem 0;
+            white-space: normal !important;
+        }
+        .table-tagihan-siswa tbody tr:not(.table-secondary) td::before {
+            content: attr(data-label);
+            display: inline-block;
+            width: 36%;
+            color: #6c757d;
+            font-size: .85rem;
+            vertical-align: top;
+        }
+        .table-tagihan-siswa tbody tr:not(.table-secondary) td:last-child { border-bottom: 0; }
+        .table-tagihan-siswa tbody tr:not(.table-secondary) td:last-child .btn { white-space: normal; }
+    }
+</style>
 <div class="content-wrapper bg-white pt-4">
     <section class="content-header">
         <div class="container-fluid">
@@ -27,6 +69,26 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                 </div>
             <?php endif; ?>
 
+            <div class="card card-outline <?= $total_belum_dibayar > 0 ? 'card-primary' : 'card-success'; ?> mb-3">
+                <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
+                    <div>
+                        <?php if ($total_belum_dibayar > 0): ?>
+                            <div class="text-muted">Total sisa tagihan</div>
+                            <h2 class="mb-0"><?= $rp($total_belum_dibayar); ?></h2>
+                            <small class="text-muted">Jumlah ini belum mengurangi transfer yang masih diperiksa admin.</small>
+                        <?php else: ?>
+                            <h3 class="text-success mb-0"><i class="fas fa-check-circle mr-1"></i>Semua tagihan sudah lunas. Terima kasih!</h3>
+                        <?php endif; ?>
+                    </div>
+                    <?php if ($jumlah_dicek > 0): ?>
+                        <div class="alert alert-warning mb-0 mt-2 mt-md-0" role="status">
+                            <i class="fas fa-hourglass-half mr-1"></i>
+                            Ada <?= (int) $jumlah_dicek; ?> pembayaran sedang dicek oleh admin.
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
             <div class="row">
                 <div class="col-12 col-lg-7">
                     <div class="card card-outline card-info">
@@ -45,7 +107,7 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                             <?php if (empty($tagihan)): ?>
                                 <p class="text-center text-muted mb-0">Belum ada tagihan untuk Anda.</p>
                             <?php else: ?>
-                                <div class="table-responsive">
+                                <div class="table-responsive table-tagihan-siswa">
                                     <table class="table table-sm table-bordered mb-0">
                                         <thead>
                                             <tr>
@@ -81,7 +143,7 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                                             $min  = min($min_cicilan, max($maks, 0));
                                             ?>
                                             <tr>
-                                                <td>
+                                                <td data-label="Tagihan">
                                                     <?= html_escape($label); ?>
                                                     <?php if ($seikhlas): ?>
                                                         <span class="badge badge-primary ml-1">Seikhlasnya</span>
@@ -90,7 +152,7 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                                                         <br><small class="text-muted">Jatuh tempo <?= date('d/m/Y', strtotime($t->jatuh_tempo)); ?></small>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td class="text-nowrap">
+                                                <td class="text-nowrap" data-label="Jumlah">
                                                     <?php if ($seikhlas): ?>
                                                         <span class="text-primary font-weight-bold">Seikhlasnya</span>
                                                         <br><small class="text-muted">min. <?= $rp($min_seikhlasnya); ?></small>
@@ -101,27 +163,27 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                                                         <?php endif; ?>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td class="text-nowrap"><?= $seikhlas ? '&mdash;' : $rp($t->sisa); ?></td>
-                                                <td>
+                                                <td class="text-nowrap" data-label="Sisa"><?= $seikhlas ? '&mdash;' : $rp($t->sisa); ?></td>
+                                                <td data-label="Status">
                                                     <?php if ($t->gratis): ?>
                                                         <span class="badge badge-primary">Gratis</span>
                                                     <?php elseif ($t->status == 'lunas'): ?>
                                                         <span class="badge badge-success">Lunas</span>
                                                     <?php elseif ($t->status == 'cicilan'): ?>
-                                                        <span class="badge badge-info">Cicilan</span>
+                                                        <span class="badge badge-info">Baru Dicicil</span>
                                                     <?php else: ?>
-                                                        <span class="badge badge-danger">Belum</span>
+                                                        <span class="badge badge-danger">Belum Bayar</span>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td class="text-nowrap">
+                                                <td class="text-nowrap" data-label="Aksi">
                                                     <?php if ($t->status == 'lunas'): ?>
                                                         &nbsp;
                                                     <?php elseif ($seikhlas && $t->pending_manual > 0): ?>
-                                                        <small class="text-muted">menunggu verifikasi</small>
+                                                        <span class="badge badge-warning">Sedang Dicek Admin</span>
                                                     <?php elseif (!$seikhlas && ($maks <= 0 || (!$t->boleh_cicil && $t->pending_manual > 0))): ?>
-                                                        <small class="text-muted">menunggu verifikasi</small>
+                                                        <span class="badge badge-warning">Sedang Dicek Admin</span>
                                                     <?php elseif (!$seikhlas && $t->boleh_cicil && (int) $t->maks_cicilan > 0 && (int) $t->jml_cicilan >= (int) $t->maks_cicilan): ?>
-                                                        <small class="text-muted">sudah mencapai batas <?= (int) $t->maks_cicilan; ?> kali cicilan</small>
+                                                        <small class="text-muted">Batas <?= (int) $t->maks_cicilan; ?> kali cicilan sudah tercapai.</small>
                                                     <?php else: ?>
                                                         <button type="button" class="btn btn-success btn-sm btn-bayar"
                                                                 data-id="<?= (int) $t->id; ?>"
@@ -134,7 +196,7 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                                                                 data-cicil="<?= $t->boleh_cicil ? 1 : 0; ?>"
                                                                 data-maks-cicilan="<?= (int) $t->maks_cicilan; ?>"
                                                                 data-jml-cicilan="<?= (int) $t->jml_cicilan; ?>">
-                                                            <i class="fa fa-credit-card"></i> Bayar
+                                                            <i class="fa fa-credit-card"></i> Bayar Sekarang
                                                         </button>
                                                     <?php endif; ?>
                                                 </td>
@@ -172,9 +234,9 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                                                     <?php if($r->status_pembayaran == 'success'): ?>
                                                         <span class="badge badge-success">Lunas</span>
                                                     <?php elseif($r->status_pembayaran == 'pending'): ?>
-                                                        <span class="badge badge-warning">Pending</span>
+                                                        <span class="badge badge-warning">Sedang Dicek</span>
                                                     <?php else: ?>
-                                                        <span class="badge badge-danger">Gagal</span>
+                                                        <span class="badge badge-danger">Perlu Kirim Ulang</span>
                                                         <?php if (!empty($r->catatan_admin)): ?>
                                                             <br><small class="text-muted"><?= html_escape($r->catatan_admin); ?></small>
                                                         <?php endif; ?>
@@ -216,28 +278,36 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                     <label class="d-block">Metode pembayaran</label>
                     <div class="custom-control custom-radio">
                         <input type="radio" id="metode_manual" name="metode" value="manual" class="custom-control-input" checked>
-                        <label class="custom-control-label" for="metode_manual">Transfer manual (upload bukti)</label>
+                        <label class="custom-control-label" for="metode_manual">Transfer Bank (unggah bukti)</label>
                     </div>
                     <?php if (!isset($midtrans_aktif) || $midtrans_aktif): ?>
                     <div class="custom-control custom-radio">
                         <input type="radio" id="metode_midtrans" name="metode" value="midtrans" class="custom-control-input">
-                        <label class="custom-control-label" for="metode_midtrans">Bayar online (Midtrans)</label>
+                        <label class="custom-control-label" for="metode_midtrans">Pembayaran online (Midtrans)</label>
                     </div>
                     <?php endif; ?>
                 </div>
 
                 <div id="blok_manual">
                     <?php if (!empty($rekening)): ?>
-                        <div class="small text-muted mb-1">Transfer ke salah satu rekening berikut, lalu unggah bukti:</div>
+                        <div class="small text-muted mb-1">
+                            Transfer ke salah satu rekening berikut, lalu unggah foto atau tangkapan layar bukti transfer.
+                            Pihak sekolah akan memeriksa bukti tersebut.
+                        </div>
                         <ul class="list-unstyled mb-2">
                             <?php foreach ($rekening as $rk): ?>
                                 <li class="border rounded px-2 py-1 mb-1">
                                     <b><?= html_escape($rk->bank); ?></b>
                                     <span class="text-monospace"><?= html_escape($rk->nomor); ?></span>
                                     <span class="text-muted d-block small">a.n. <?= html_escape($rk->atas_nama); ?></span>
+                                    <button type="button" class="btn btn-sm btn-outline-primary mt-1 btn-salin-rekening"
+                                            data-nomor="<?= html_escape($rk->nomor); ?>">
+                                        <i class="far fa-copy mr-1"></i>Salin nomor rekening
+                                    </button>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
+                        <div id="status-salin-rekening" class="small text-success mb-2" role="status" aria-live="polite"></div>
                         <?php if (!empty($setting_spp) && !empty($setting_spp->instruksi_transfer)): ?>
                             <div class="alert alert-light border py-2 small mb-2">
                                 <?= nl2br(html_escape($setting_spp->instruksi_transfer)); ?>
@@ -269,6 +339,38 @@ $(function () {
     var urlMidtrans = '<?= site_url('pembayaran/bayar_midtrans'); ?>';
 
     function rupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+
+    function salinRekening(nomor) {
+        var $status = $('#status-salin-rekening');
+        function berhasil() {
+            $status.text('Nomor rekening berhasil disalin.');
+        }
+        function gagal() {
+            $status.text('Nomor rekening tidak dapat disalin otomatis. Silakan salin nomor yang tertera.');
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(nomor).then(berhasil).catch(gagal);
+            return;
+        }
+        var input = document.createElement('textarea');
+        input.value = nomor;
+        input.setAttribute('readonly', '');
+        input.style.position = 'absolute';
+        input.style.left = '-9999px';
+        document.body.appendChild(input);
+        input.select();
+        try {
+            if (document.execCommand('copy')) berhasil();
+            else gagal();
+        } catch (e) {
+            gagal();
+        }
+        document.body.removeChild(input);
+    }
+
+    $('.btn-salin-rekening').on('click', function () {
+        salinRekening(String($(this).data('nomor') || ''));
+    });
 
     $('.btn-bayar').on('click', function () {
         var b = $(this);

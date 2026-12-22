@@ -20,6 +20,8 @@
         </div>
     </section>
 
+    <?php $this->load->view('pembayaran/_nav_tabs'); ?>
+
     <section class="content">
         <div class="container-fluid">
 
@@ -31,21 +33,21 @@
                 pada nominal sebagai penanda siapa yang menginput.
             </div>
 
-            <div class="alert alert-success d-none" id="kotak-sukses">
+            <div class="alert alert-success d-none" id="kotak-sukses" role="status" aria-live="polite">
                 <div id="teks-sukses"></div>
                 <div class="mt-2">
                     <a href="#" class="btn btn-sm btn-primary" id="btn-cetak">
                         <i class="fas fa-print"></i> Cetak Kwitansi
                     </a>
                     <button type="button" class="btn btn-sm btn-default" id="btn-lagi">
-                        <i class="fas fa-plus"></i> Input Pembayaran Lagi
+                        <i class="fas fa-plus"></i> Catat Siswa Berikutnya
                     </button>
                 </div>
             </div>
 
             <div class="alert alert-danger d-none" id="kotak-galat"></div>
 
-            <div class="card card-outline card-success">
+            <div class="card card-outline card-success" id="form-pembayaran-tunai">
                 <div class="card-header">
                     <h3 class="card-title mb-0">Form Pembayaran Tunai</h3>
                 </div>
@@ -146,6 +148,7 @@
 
         var siswaAktif = null;
         var tagihanAktif = null;
+        var sedangMenyimpan = false;
 
         function rupiah(n) {
             return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -321,6 +324,7 @@
             $('#f-bulan, #f-tahun').on('change', ringkas);
 
             function kirim(cetak) {
+                if (sedangMenyimpan) return;
                 if (!siswaAktif) { galat('Pilih siswa dulu.'); return; }
                 if (!tanpaTagihan() && !tagihanAktif) { galat('Pilih tagihan yang dibayar, atau centang "catat tanpa tagihan".'); return; }
 
@@ -356,14 +360,15 @@
                 if (!window.confirm(konfirmasi)) { return; }
                 data[CSRF.name] = CSRF.hash;
 
-                var $btn = cetak ? $('#btn-simpan-cetak') : $('#btn-simpan');
-                $btn.prop('disabled', true);
+                sedangMenyimpan = true;
+                $('#btn-simpan, #btn-simpan-cetak').prop('disabled', true);
 
                 $.ajax({
                     type: 'POST', url: URL_SIMPAN, data: data, dataType: 'json',
                     success: function (r) {
-                        $btn.prop('disabled', false);
                         if (!r || !r.status) {
+                            sedangMenyimpan = false;
+                            $('#btn-simpan, #btn-simpan-cetak').prop('disabled', false);
                             galat((r && r.msg) ? r.msg : 'Gagal menyimpan pembayaran.');
                             return;
                         }
@@ -374,11 +379,13 @@
                         toast(true, r.msg);
                         $('#teks-sukses').text(r.msg);
                         $('#btn-cetak').attr('href', r.kwitansi);
+                        $('#form-pembayaran-tunai').addClass('d-none');
                         $('#kotak-sukses').removeClass('d-none');
                         $('html, body').animate({scrollTop: 0}, 150);
                     },
                     error: function (xhr) {
-                        $btn.prop('disabled', false);
+                        sedangMenyimpan = false;
+                        $('#btn-simpan, #btn-simpan-cetak').prop('disabled', false);
                         var msg = 'Terjadi kesalahan pada server.';
                         try { msg = JSON.parse(xhr.responseText).msg || msg; } catch (e) {}
                         galat(msg);
@@ -391,6 +398,9 @@
 
             $('#btn-lagi').on('click', function () {
                 $('#kotak-sukses').addClass('d-none');
+                $('#form-pembayaran-tunai').removeClass('d-none');
+                $('#btn-simpan, #btn-simpan-cetak').prop('disabled', false);
+                sedangMenyimpan = false;
                 $('#f-siswa').val(null).trigger('change');
                 $('#f-siswa').empty();
                 siswaAktif = null;

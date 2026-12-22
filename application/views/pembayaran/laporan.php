@@ -20,6 +20,8 @@
         </div>
     </section>
 
+    <?php $this->load->view('pembayaran/_nav_tabs'); ?>
+
     <section class="content">
         <div class="container-fluid">
             <!-- Filter Form -->
@@ -67,8 +69,8 @@
                                     <select name="status" class="form-control">
                                         <option value="">-- Semua Status --</option>
                                         <option value="success" <?= $filter['status'] == 'success' ? 'selected' : ''; ?>>Lunas</option>
-                                        <option value="pending" <?= $filter['status'] == 'pending' ? 'selected' : ''; ?>>Pending</option>
-                                        <option value="failed" <?= $filter['status'] == 'failed' ? 'selected' : ''; ?>>Gagal</option>
+                                        <option value="pending" <?= $filter['status'] == 'pending' ? 'selected' : ''; ?>>Sedang Dicek</option>
+                                        <option value="failed" <?= $filter['status'] == 'failed' ? 'selected' : ''; ?>>Ditolak / Batal</option>
                                     </select>
                                 </div>
                             </div>
@@ -150,14 +152,22 @@
                                         'Diproses oleh'
                                     ); ?>
                                 </td>
-                                <td><?= ucfirst(str_replace('_', ' ', $row->metode_pembayaran)); ?></td>
+                                <td>
+                                    <?php if ($row->metode_pembayaran == 'transfer_manual'): ?>
+                                        Transfer Bank
+                                    <?php elseif ($row->metode_pembayaran == 'tunai'): ?>
+                                        Tunai
+                                    <?php else: ?>
+                                        Pembayaran online (Midtrans)
+                                    <?php endif; ?>
+                                </td>
                                 <td>
                                     <?php if($row->status_pembayaran == 'success'): ?>
                                         <span class="badge badge-success">Lunas</span>
                                     <?php elseif($row->status_pembayaran == 'pending'): ?>
-                                        <span class="badge badge-warning">Pending</span>
+                                        <span class="badge badge-warning">Sedang Dicek</span>
                                     <?php else: ?>
-                                        <span class="badge badge-danger">Gagal</span>
+                                        <span class="badge badge-danger">Ditolak / Batal</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-nowrap"><?= date('d/m/Y H:i', strtotime($row->tanggal_bayar)); ?></td>

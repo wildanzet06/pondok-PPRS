@@ -34,6 +34,8 @@ class Tagihan extends CI_Controller {
         $data['tp_active']  = $this->dashboard->getTahunActive();
         $data['smt']        = $this->dashboard->getSemester();
         $data['smt_active'] = $this->dashboard->getSemesterActive();
+        $this->load->model('Pembayaran_model');
+        $data['total_pending'] = $this->Pembayaran_model->count_by_status('pending', 'transfer_manual');
 
         return $data;
     }
@@ -507,6 +509,7 @@ class Tagihan extends CI_Controller {
         $this->session->set_flashdata('success', $pesan);
 
         $qs = array('jenis_id' => $jenis->id);
+        $qs['unit_id'] = $unit_id;
         if ($jenis->tipe == 'bulanan') {
             $qs['bulan'] = $bulan;
             $qs['tahun'] = $tahun;

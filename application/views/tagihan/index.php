@@ -49,6 +49,8 @@ $qs_filter = http_build_query(array_filter($filter));
         </div>
     </section>
 
+    <?php $this->load->view('pembayaran/_nav_tabs'); ?>
+
     <section class="content">
         <div class="container-fluid">
 

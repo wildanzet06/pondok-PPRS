@@ -4,7 +4,7 @@
             <div class="row mb-2 align-items-center">
                 <div class="col-12 col-lg-8 mb-2 mb-lg-0">
                     <h1 class="mb-0"><i class="fas fa-plus-circle text-primary mr-1"></i> Buat Tagihan</h1>
-                    <small class="text-muted">Buat tagihan massal untuk satu kelas</small>
+                    <small class="text-muted">Buat tagihan untuk siswa pada unit yang dipilih</small>
                 </div>
                 <div class="col-12 col-lg-4">
                     <div class="page-aksi">
@@ -16,6 +16,8 @@
             </div>
         </div>
     </section>
+
+    <?php $this->load->view('pembayaran/_nav_tabs'); ?>
 
     <section class="content">
         <div class="container-fluid">
@@ -88,7 +90,8 @@
 
                             <div class="form-group">
                                 <label>Nominal per siswa (Rp)</label>
-                                <input type="number" name="nominal" id="nominal" min="1" class="form-control" required>
+                                <input type="text" name="nominal" id="nominal" inputmode="numeric"
+                                       autocomplete="off" class="form-control" required>
                                 <small class="text-muted" id="info-nominal">
                                     Diisi otomatis dari nominal bawaan jenis tagihan. Jika SPP naik, ubah di sini
                                     (atau di menu Jenis Tagihan). Tagihan lama tidak ikut berubah.
@@ -127,8 +130,9 @@
                              </div>
 
                             <div class="callout callout-primary" id="ringkasan-nominal">
-                                <b>Ringkasan tagihan</b>
+                                <b>Ringkasan sebelum dibuat</b>
                                 <div id="estimasi-sasaran" class="small text-muted">Memuat jumlah siswa sasaran...</div>
+                                <div id="estimasi-detail" class="small"></div>
                                 <div><b>Perkiraan total: <span id="estimasi-total">—</span></b></div>
                                 <small class="text-muted">
                                     Perkiraan sebelum siswa yang sudah memiliki tagihan sama dilewati.
@@ -291,7 +295,8 @@
             var targetNama = targetRadio && targetRadio.value === 'aktif'
                 ? 'siswa aktif di kelas'
                 : 'semua siswa di unit';
-            var nominal = parseInt(nom.value, 10) || 0;
+            var nominal = parseInt(nom.value.replace(/\D/g, ''), 10) || 0;
+            var unitNama = unit ? unit.options[unit.selectedIndex].text : 'unit terpilih';
             if (estimasiSasaran) {
                 var kelasNama = targetRadio && targetRadio.value === 'aktif' && kelas
                     ? ' — ' + kelas.options[kelas.selectedIndex].text
@@ -299,17 +304,29 @@
                 estimasiSasaran.textContent =
                     totalSiswa + ' ' + targetNama + kelasNama + ' akan diproses.';
             }
+            var periode = opsi.getAttribute('data-tipe') === 'bulanan'
+                ? ' untuk ' + document.getElementById('bulan').value + ' ' + document.getElementById('tahun').value
+                : '';
+            document.getElementById('estimasi-detail').textContent =
+                'Tagihan ' + opsi.text.replace(/\s+/g, ' ').trim() + periode + ' · Unit: ' + unitNama +
+                (seikhlas ? '' : ' · Nominal per siswa: Rp ' + nominal.toLocaleString('id-ID'));
             document.getElementById('estimasi-total').textContent = seikhlas
                 ? 'Ditentukan saat pembayaran'
                 : 'Rp ' + (totalSiswa * nominal).toLocaleString('id-ID') +
                     ' (' + totalSiswa + ' × Rp ' + nominal.toLocaleString('id-ID') + ')';
         }
 
+        function formatNominal() {
+            var angka = nom.value.replace(/\D/g, '');
+            nom.value = angka === '' ? '' : Number(angka).toLocaleString('id-ID');
+            perbaruiEstimasi();
+        }
+
         function sesuaikan() {
             var opt = jenis.options[jenis.selectedIndex];
             var seikhlas = opt.getAttribute('data-seikhlas') === '1';
             grup.style.display = (opt.getAttribute('data-tipe') === 'bulanan') ? '' : 'none';
-            nom.value = seikhlas ? 0 : (opt.getAttribute('data-nominal') || '');
+            nom.value = seikhlas ? 0 : (parseInt(opt.getAttribute('data-nominal'), 10) || '').toLocaleString('id-ID');
             nom.disabled = seikhlas;
             nom.required = !seikhlas;
             if (info) {
@@ -329,7 +346,9 @@
         jenis.addEventListener('change', sesuaikan);
         if (unit) unit.addEventListener('change', function () { sesuaikanKelas(); muatSasaran(); });
         if (kelas) kelas.addEventListener('change', muatSasaran);
-        nom.addEventListener('input', perbaruiEstimasi);
+        nom.addEventListener('input', formatNominal);
+        document.getElementById('bulan').addEventListener('change', perbaruiEstimasi);
+        document.getElementById('tahun').addEventListener('input', perbaruiEstimasi);
         Array.prototype.forEach.call(form.querySelectorAll('input[name="target"]'), function (radio) {
             radio.addEventListener('change', muatSasaran);
         });
@@ -342,6 +361,13 @@
                 return;
             }
             var opt  = jenis.options[jenis.selectedIndex];
+            var nominal = parseInt(nom.value.replace(/\D/g, ''), 10) || 0;
+            if (opt.getAttribute('data-seikhlas') !== '1' && nominal <= 0) {
+                e.preventDefault();
+                alert('Isi nominal per siswa lebih dari nol.');
+                nom.focus();
+                return;
+            }
             var teks = opt.text.replace(/\s+/g, ' ').trim();
             var unitNama = unit ? unit.options[unit.selectedIndex].text : 'unit terpilih';
             var jumlahSiswa = parseInt(jumlah ? jumlah.textContent : '0', 10) || 0;
@@ -351,7 +377,7 @@
                 : 'semua siswa di unit';
             var total = opt.getAttribute('data-seikhlas') === '1'
                 ? 'nominal ditentukan saat pembayaran'
-                : ('perkiraan total Rp ' + ((parseInt(nom.value, 10) || 0) * jumlahSiswa).toLocaleString('id-ID'));
+                : ('perkiraan total Rp ' + (nominal * jumlahSiswa).toLocaleString('id-ID'));
             if (!confirm('Buat "' + teks + '" untuk ' + jumlahSiswa + ' ' + targetNama +
                 ' di ' + unitNama + ' (' + total + ')? Siswa yang sudah memiliki tagihan sama akan dilewati.')) {
                 e.preventDefault();
