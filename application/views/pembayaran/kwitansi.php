@@ -25,7 +25,7 @@
             <div class="card-body" id="kwitansi-content">
                 <div style="border: 2px solid #333; padding: 30px; max-width: 800px; margin: 0 auto;">
                     <div style="text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px;">
-                        <h2 style="margin: 0;"><?= $setting->nama_aplikasi ?? 'SEKOLAH'; ?></h2>
+                        <h2 style="margin: 0;"><?= html_escape($setting->nama_aplikasi ?? 'SEKOLAH'); ?></h2>
                         <p style="margin: 5px 0;">KWITANSI PEMBAYARAN</p>
                         <p style="margin: 5px 0; font-size: 12px;">No: <?= str_pad($pembayaran->id, 6, '0', STR_PAD_LEFT); ?>/KWT/<?= date('Y', strtotime($pembayaran->tanggal_bayar)); ?></p>
                     </div>
@@ -33,15 +33,15 @@
                     <table style="width: 100%; margin-bottom: 30px;">
                         <tr>
                             <td style="width: 150px;"><strong>Telah Terima Dari</strong></td>
-                            <td>: <?= $pembayaran->nama; ?></td>
+                            <td>: <?= html_escape($pembayaran->nama); ?></td>
                         </tr>
                         <tr>
                             <td><strong>NIS</strong></td>
-                            <td>: <?= $pembayaran->nis; ?></td>
+                            <td>: <?= html_escape($pembayaran->nis); ?></td>
                         </tr>
                         <tr>
                             <td><strong>Kelas</strong></td>
-                            <td>: <?= $this->Pembayaran_model->get_nama_kelas_siswa($pembayaran->siswa_id); ?></td>
+                            <td>: <?= html_escape($this->Pembayaran_model->get_nama_kelas_siswa($pembayaran->siswa_id)); ?></td>
                         </tr>
                         <tr>
                             <td><strong>Untuk Pembayaran</strong></td>
