@@ -193,6 +193,39 @@ class Pembayaran extends CI_Controller {
         return array('-', (int) date('Y'));
     }
 
+    // Parsing nominal Rupiah yang toleran terhadap format ribuan (50.000) maupun desimal (50000.50).
+    private function _parse_nominal($raw) {
+        $s = trim((string) $raw);
+        if ($s === '') {
+            return 0.0;
+        }
+        $s = preg_replace('/[^\d.,]/', '', $s);
+        $has_dot   = strpos($s, '.') !== false;
+        $has_comma = strpos($s, ',') !== false;
+
+        if ($has_dot && $has_comma) {
+            if (strrpos($s, ',') > strrpos($s, '.')) {
+                $s = str_replace('.', '', $s);
+                $s = str_replace(',', '.', $s);
+            } else {
+                $s = str_replace(',', '', $s);
+            }
+        } elseif ($has_dot) {
+            $parts = explode('.', $s);
+            if (count($parts) > 2 || (count($parts) === 2 && strlen($parts[1]) === 3)) {
+                $s = str_replace('.', '', $s);
+            }
+        } elseif ($has_comma) {
+            $parts = explode(',', $s);
+            if (count($parts) > 2 || (count($parts) === 2 && strlen($parts[1]) === 3)) {
+                $s = str_replace(',', '', $s);
+            } else {
+                $s = str_replace(',', '.', $s);
+            }
+        }
+        return (float) $s;
+    }
+
     // Teks "untuk apa" pembayaran ini (dipakai di Midtrans)
     private function _label_tagihan($t) {
         $label = $t->jenis_nama;
@@ -465,7 +498,7 @@ class Pembayaran extends CI_Controller {
 
         $id_siswa   = (int) $this->input->post('siswa_id');
         $id_tagihan = (int) $this->input->post('tagihan_id');
-        $jumlah     = (float) str_replace(',', '.', (string) $this->input->post('jumlah_bayar'));
+        $jumlah     = $this->_parse_nominal($this->input->post('jumlah_bayar'));
         $tanggal    = trim((string) $this->input->post('tanggal', true));
         $catatan    = trim((string) $this->input->post('catatan', true));
         $bulan      = trim((string) $this->input->post('bulan', true));
@@ -685,7 +718,7 @@ class Pembayaran extends CI_Controller {
 
         $data = $this->_admin_data('Laporan Pembayaran SPP');
         $data['laporan']        = $this->Pembayaran_model->get_laporan($bulan, $tahun, $status, $unit_id);
-        $data['total_by_bulan'] = $this->Pembayaran_model->get_total_by_bulan($tahun ?: date('Y'));
+        $data['total_by_bulan'] = $this->Pembayaran_model->get_total_by_bulan($tahun ?: date('Y'), $unit_id);
         $data['filter']         = array(
             'bulan' => $bulan, 'tahun' => $tahun, 'status' => $status, 'unit_id' => $unit_id
         );
@@ -815,9 +848,22 @@ class Pembayaran extends CI_Controller {
         list($t, $jumlah) = $cek;
         list($bulan, $tahun) = $this->_periode_pembayaran($t);
 
-        // Kunci baris tagihan agar dua request tidak membuat transaksi Midtrans
-        // aktif sekaligus untuk tagihan yang sama.
-        $this->db->trans_start();
+        if (!$this->_midtrans_siap()) {
+            $this->session->set_flashdata('error', 'Pembayaran online (Midtrans) belum diaktifkan. Silakan gunakan transfer manual.');
+            redirect('pembayaran/bayar_spp');
+            return;
+        }
+
+        if (!file_exists(APPPATH . 'third_party/Midtrans/Midtrans.php')) {
+            $this->session->set_flashdata('error', 'Library Midtrans belum diinstall.');
+            redirect('pembayaran/bayar_spp');
+            return;
+        }
+
+        // Kunci baris tagihan hanya selama validasi & pembuatan catatan placeholder
+        // agar panggilan HTTP ke Midtrans tidak menahan lock FOR UPDATE.
+        $order_id = 'TGH' . $t->id . '-' . $siswa->id_siswa . '-' . date('YmdHis');
+        $this->db->trans_begin();
         $this->db->query('SELECT id FROM cbt_tagihan WHERE id = ? FOR UPDATE', array((int) $t->id));
         $pendingMid = $this->db->where('tagihan_id', (int) $t->id)->where('metode_pembayaran', 'midtrans')->where('status_pembayaran', 'pending')->count_all_results('cbt_pembayaran_spp');
         if ($pendingMid > 0) {
@@ -835,83 +881,64 @@ class Pembayaran extends CI_Controller {
         list($t, $jumlah) = $cek2;
         list($bulan, $tahun) = $this->_periode_pembayaran($t);
 
-        if (!$this->_midtrans_siap()) {
-            $this->session->set_flashdata('error', 'Pembayaran online (Midtrans) belum diaktifkan. Silakan gunakan transfer manual.');
+        $this->db->insert('cbt_pembayaran_spp', array(
+            'siswa_id'          => $siswa->id_siswa,
+            'tagihan_id'        => $t->id,
+            'bulan'             => $bulan,
+            'tahun'             => $tahun,
+            'jumlah_bayar'      => $jumlah,
+            'metode_pembayaran' => 'midtrans',
+            'status_pembayaran' => 'pending',
+            'order_id'          => $order_id
+        ));
+        $insert_id = (int) $this->db->insert_id();
+        if ($insert_id <= 0 || $this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
+            $this->session->set_flashdata('error', 'Gagal menyimpan transaksi Midtrans.');
             redirect('pembayaran/bayar_spp');
             return;
         }
+        $this->db->trans_commit();
 
-        if (file_exists(APPPATH . 'third_party/Midtrans/Midtrans.php')) {
-            require_once APPPATH . 'third_party/Midtrans/Midtrans.php';
+        require_once APPPATH . 'third_party/Midtrans/Midtrans.php';
 
-            \Midtrans\Config::$serverKey        = $this->config->item('midtrans_server_key');
-            \Midtrans\Config::$isProduction     = $this->config->item('midtrans_is_production');
-            \Midtrans\Config::$isSanitized      = true;
-            \Midtrans\Config::$is3ds            = true;
-            \Midtrans\Config::$overrideNotifUrl = $this->config->item('midtrans_notif_url');
+        \Midtrans\Config::$serverKey        = $this->config->item('midtrans_server_key');
+        \Midtrans\Config::$isProduction     = $this->config->item('midtrans_is_production');
+        \Midtrans\Config::$isSanitized      = true;
+        \Midtrans\Config::$is3ds            = true;
+        \Midtrans\Config::$overrideNotifUrl = $this->config->item('midtrans_notif_url');
 
-            $order_id = 'TGH' . $t->id . '-' . $siswa->id_siswa . '-' . date('YmdHis');
-
-            $params = array(
-                'transaction_details' => array(
-                    'order_id'     => $order_id,
-                    'gross_amount' => (int) $jumlah,
+        $params = array(
+            'transaction_details' => array(
+                'order_id'     => $order_id,
+                'gross_amount' => (int) $jumlah,
+            ),
+            'item_details' => array(
+                array(
+                    'id'       => 'TGH' . $t->id,
+                    'price'    => (int) $jumlah,
+                    'quantity' => 1,
+                    'name'     => $this->_label_tagihan($t),
                 ),
-                'item_details' => array(
-                    array(
-                        'id'       => 'TGH' . $t->id,
-                        'price'    => (int) $jumlah,
-                        'quantity' => 1,
-                        'name'     => $this->_label_tagihan($t),
-                    ),
-                ),
-                'customer_details' => array(
-                    'first_name' => $siswa->nama,
-                    'email'      => $siswa->email,
-                ),
-                'callbacks' => array(
-                    'finish' => base_url('pembayaran/bayar_spp'),
-                    'error'  => base_url('pembayaran/bayar_spp'),
-                ),
-            );
+            ),
+            'customer_details' => array(
+                'first_name' => $siswa->nama,
+                'email'      => isset($siswa->email) ? $siswa->email : '',
+            ),
+            'callbacks' => array(
+                'finish' => base_url('pembayaran/bayar_spp'),
+                'error'  => base_url('pembayaran/bayar_spp'),
+            ),
+        );
 
-            try {
-                $snapToken = \Midtrans\Snap::getSnapToken($params);
-
-                // Percobaan Midtrans lama untuk tagihan yang sama dianggap gagal
-                // Transaksi pending lama tidak dibatalkan otomatis (cegah double charge).
-
-                $this->db->insert('cbt_pembayaran_spp', array(
-                    'siswa_id'          => $siswa->id_siswa,
-                    'tagihan_id'        => $t->id,
-                    'bulan'             => $bulan,
-                    'tahun'             => $tahun,
-                    'jumlah_bayar'      => $jumlah,
-                    'metode_pembayaran' => 'midtrans',
-                    'status_pembayaran' => 'pending',
-                    'order_id'          => $order_id
-                ));
-                if ($this->db->insert_id() <= 0) {
-                    $this->db->trans_rollback();
-                    $this->session->set_flashdata('error', 'Gagal menyimpan transaksi Midtrans.');
-                    redirect('pembayaran/bayar_spp');
-                    return;
-                }
-                $this->db->trans_complete();
-                if ($this->db->trans_status() === FALSE) {
-                    $this->session->set_flashdata('error', 'Gagal menyimpan transaksi Midtrans.');
-                    redirect('pembayaran/bayar_spp');
-                    return;
-                }
-
-                $data_view['snapToken'] = $snapToken;
-                $this->load->view('pembayaran/midtrans_payment', $data_view);
-            } catch (Exception $e) {
-                $this->session->set_flashdata('error', 'Error: ' . $e->getMessage());
-                redirect('pembayaran/bayar_spp');
-            }
-        } else {
-            $this->session->set_flashdata('error', 'Library Midtrans belum diinstall.');
+        try {
+            $snapToken = \Midtrans\Snap::getSnapToken($params);
+            $data_view['snapToken'] = $snapToken;
+            $this->load->view('pembayaran/midtrans_payment', $data_view);
+        } catch (Exception $e) {
+            // Hapus catatan placeholder agar siswa bisa mencoba ulang.
+            $this->db->where('id', $insert_id)->where('status_pembayaran', 'pending')->delete('cbt_pembayaran_spp');
+            $this->session->set_flashdata('error', 'Error: ' . $e->getMessage());
             redirect('pembayaran/bayar_spp');
         }
     }
@@ -963,14 +990,23 @@ class Pembayaran extends CI_Controller {
             }
 
             $status = 'failed';
-            if ($notif->transaction_status == 'capture' || $notif->transaction_status == 'settlement') {
+            if ($notif->transaction_status == 'capture') {
+                $fraud = isset($notif->fraud_status) ? (string) $notif->fraud_status : '';
+                if ($fraud === 'accept' || $fraud === '') {
+                    $status = 'success';
+                } elseif ($fraud === 'challenge') {
+                    $status = 'pending';
+                }
+            } elseif ($notif->transaction_status == 'settlement') {
                 $status = 'success';
             } elseif ($notif->transaction_status == 'pending') {
                 $status = 'pending';
             }
 
-            // Jangan menurunkan transaksi yang sudah sukses menjadi gagal.
-            if ((string) $bayar->status_pembayaran === 'success' && $status !== 'success') {
+            // Jangan menurunkan atau menimpa tanggal_bayar transaksi yang sudah sukses.
+            if ((string) $bayar->status_pembayaran === 'success') {
+                $this->output->set_status_header(200);
+                echo 'already success';
                 return;
             }
 
@@ -983,9 +1019,7 @@ class Pembayaran extends CI_Controller {
             }
 
             $this->db->where('id', $bayar->id);
-            if ((string) $bayar->status_pembayaran !== 'success') {
-                $this->db->where('status_pembayaran !=', 'success');
-            }
+            $this->db->where('status_pembayaran !=', 'success');
             $this->db->update('cbt_pembayaran_spp', $update);
         }
     }
@@ -1015,7 +1049,7 @@ class Pembayaran extends CI_Controller {
         $rows = $this->Pembayaran_model->get_laporan($bulan, $tahun, $status, $unit_id);
 
         $label_status = array('success' => 'Lunas', 'pending' => 'Pending');
-        $label_metode = array('transfer_manual' => 'Transfer Manual', 'midtrans' => 'Midtrans');
+        $label_metode = array('transfer_manual' => 'Transfer Manual', 'midtrans' => 'Midtrans', 'tunai' => 'Tunai');
 
         $baris = array();
         $no = 1;
