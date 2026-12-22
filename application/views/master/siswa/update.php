@@ -14,9 +14,10 @@
         <div class="container-fluid">
             <br>
             <div class="col-lg-12 p-0">
-                <div class="alert alert-default-danger shadow align-content-center" role="alert">
-                    <strong>Catatan!</strong> untuk import data dari file excel, silahkan download templatenya terlebih
-                    dahulu.
+                <div class="alert alert-info shadow-sm" role="alert">
+                    <strong>Alur pembaruan:</strong> pilih file Excel untuk data siswa atau Word untuk foto,
+                    periksa pratinjau, lalu simpan perubahan. Pratinjau hanya dibaca di browser dan
+                    <b>belum mengubah data</b>. Jangan mengubah susunan kolom pada file Excel.
                 </div>
             </div>
 
@@ -101,7 +102,7 @@
                         <div class="card-body excel">
                             <?= form_open_multipart('', array('id' => 'formPreviewExcel')); ?>
                             <div class="form-group pb-2">
-                                <label for="input-file-events-excel">Updata Data (Excel)</label>
+                                <label for="input-file-events-excel">1. Pilih file data siswa (Excel)</label>
                                 <input accept=".xlsx" type="file" id="input-file-events-excel" name="upload_file" class="dropify"/>
                             </div>
                             <?= form_close(); ?>
@@ -113,7 +114,7 @@
                         <div class="card-body excel">
                             <?= form_open_multipart('', array('id' => 'formPreviewWord')); ?>
                             <div class="form-group pb-2">
-                                <label for="input-file-events-word">Update Foto (Word)</label>
+                                <label for="input-file-events-word">1. Pilih file foto siswa (Word)</label>
                                 <input accept=".docx" type="file" id="input-file-events-word" name="upload_file" class="dropify"/>
                             </div>
                             <?= form_close(); ?>
@@ -124,15 +125,15 @@
             <div class="card my-shadow mb-4">
                 <?= form_open('', array('id' => 'formUpload')); ?>
                 <div class="card-header">
-                    <h6 class="card-title">Preview</h6>
+                    <h6 class="card-title">2. Periksa pratinjau (belum disimpan)</h6>
                     <button id="submit-excel" name="preview" type="submit"
                             class="btn btn-sm btn-primary card-tools" disabled="disabled">
-                        <i class="fas fa-cloud-upload-alt mr-2"></i>Upload
+                        <i class="fas fa-save mr-2"></i>3. Simpan perubahan
                     </button>
                 </div>
                 <?= form_close(); ?>
                 <div class="card-body table-responsive" id="file-preview">
-                    <span class="text-center">Pastikan anda telah mengisi format yang telah disediakan.</span>
+                    <span class="text-center text-muted">Pilih file untuk menampilkan pratinjau. Perubahan baru disimpan setelah tombol di atas ditekan.</span>
                 </div>
             </div>
         </div>

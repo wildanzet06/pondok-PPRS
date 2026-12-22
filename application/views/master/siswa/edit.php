@@ -66,10 +66,13 @@ if (!file_exists(FCPATH . $siswa->foto)) {
                                             <div class="col-12">
                                                 <button type="button" class="btn btn-warning btn-block"
                                                         data-toggle="modal" data-target="#editLoginModal"><i
-                                                            class="fa fa-pencil"></i> Edit Username / Password
+                                                            class="fa fa-pencil"></i> Atur Login Siswa
                                                 </button>
                                             </div>
                                         </div>
+                                        <small class="text-muted d-block mt-2">
+                                            Pengaturan akun terpisah dari biodata siswa.
+                                        </small>
                                     </div>
                                 </div>
                             </div>
@@ -494,12 +497,15 @@ if (!file_exists(FCPATH . $siswa->foto)) {
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editModalLabel">Edit Username / Password</h5>
+                <h5 class="modal-title" id="editModalLabel">Atur Login Siswa</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
+                <div class="alert alert-light border small">
+                    Pengaturan login ini terpisah dari biodata. Gunakan untuk mengubah username atau mereset password siswa.
+                </div>
                 <div class="input-group mb-3">
                     <div class="input-group-prepend w-40">
                         <span class="input-group-text">Username</span>

@@ -227,7 +227,7 @@
 <?= form_open('', array('id' => 'formsiswa')); ?>
 <div class="modal fade" id="createSiswaModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel"
      aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="createModalLabel">Tambah Siswa</h5>
@@ -237,9 +237,13 @@
             </div>
             <div class="modal-body">
                 <div class="alert alert-light border small mb-3">
-                    Cukup isi <b>Nama</b> dan <b>Jenis Kelamin</b>. Field lain boleh kosong:
-                    NIS, NISN, username, dan password akan dibuat otomatis, akun siswa langsung aktif.
+                    <b>Data utama:</b> isi nama dan jenis kelamin, lalu tentukan unit serta kelas siswa.
+                    NIS, NISN, dan tanggal diterima dapat dilengkapi sebagai informasi tambahan.
+                    Akun siswa mengikuti proses otomatis aplikasi saat data disimpan. Bagian login di bawah
+                    hanya untuk menentukan username dan password sendiri; jika dikosongkan, nilainya dibuat
+                    otomatis dan akun langsung aktif.
                 </div>
+                <h6 class="text-primary border-bottom pb-2 mb-3">Data utama siswa</h6>
                 <div class="row mb-3">
                     <div class="col-md-4 col-sm-offset-4">
                         <label for="nama_siswa">Nama Siswa :</label>
@@ -254,6 +258,25 @@
                         </div>
                     </div>
                 </div>
+                <div class="row mb-3">
+                    <div class="col-md-4 col-sm-offset-4">
+                        <label for="jenis_kelamin" class="control-label">Jenis Kelamin :</label>
+                    </div>
+                    <div class="col-md-8 col-sm-offset-8">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-venus-mars"></i></span>
+                            </div>
+                            <select class="form-control" id="jenis_kelamin" data-placeholder="Jenis Kelamin"
+                                    name="jenis_kelamin" required>
+                                <option value="">Pilih Jenis Kelamin</option>
+                                <option value="L">Laki-laki</option>
+                                <option value="P">Perempuan</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-primary border-bottom pb-2 mb-3">Identitas tambahan</h6>
                 <div class="row mb-3">
                     <div class="col-md-4 col-sm-offset-4">
                         <label for="nis">NIS :</label>
@@ -284,22 +307,20 @@
                 </div>
                 <div class="row mb-3">
                     <div class="col-md-4 col-sm-offset-4">
-                        <label for="jenis_kelamin" class="control-label">Jenis Kelamin :</label>
+                        <label for="tahun_masuk">Tanggal Diterima :</label>
                     </div>
                     <div class="col-md-8 col-sm-offset-8">
                         <div class="input-group">
                             <div class="input-group-prepend">
-                                <span class="input-group-text"><i class="fas fa-venus-mars"></i></span>
+								<span class="input-group-text">
+									<i class="fas fa-calendar-alt"></i></span>
                             </div>
-                            <select class="form-control" id="jenis_kelamin" data-placeholder="Jenis Kelamin"
-                                    name="jenis_kelamin" required>
-                                <option value="">Pilih Jenis Kelamin</option>
-                                <option value="L">Laki-laki</option>
-                                <option value="P">Perempuan</option>
-                            </select>
+                            <input type="text" name="tahun_masuk" id="tahunmasuk" class="form-control"
+                                   autocomplete="off" placeholder="Tgl/Tahun Masuk (opsional)">
                         </div>
                     </div>
                 </div>
+                <h6 class="text-primary border-bottom pb-2 mb-3">Unit dan penempatan kelas</h6>
                 <div class="row mb-3">
                     <div class="col-md-4 col-sm-offset-4">
                         <label for="kelas_awal">Kelas Awal :</label>
@@ -334,49 +355,6 @@
                                     <option value="<?= $kelas ?>"><?= $kelas ?></option>
                                 <?php endforeach; ?>
                             </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-4 col-sm-offset-4">
-                        <label for="tahun_masuk">Tanggal Diterima :</label>
-                    </div>
-                    <div class="col-md-8 col-sm-offset-8">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-								<span class="input-group-text">
-									<i class="fas fa-calendar-alt"></i></span>
-                            </div>
-                            <input type="text" name="tahun_masuk" id="tahunmasuk" class="form-control"
-                                   autocomplete="off" placeholder="Tgl/Tahun Masuk (opsional)">
-                        </div>
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-4 col-sm-offset-4">
-                        <label for="username">Username :</label>
-                    </div>
-                    <div class="col-md-8 col-sm-offset-8">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            </div>
-                            <input id="username" type="text" class="form-control" name="username"
-                                   placeholder="Username (opsional, otomatis)">
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4 col-sm-offset-4">
-                        <label for="password">Password :</label>
-                    </div>
-                    <div class="col-md-8 col-sm-offset-8">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text"><i class="fas fa-id-card"></i></span>
-                            </div>
-                            <input id="password" class="form-control" name="password"
-                                   placeholder="Password (opsional, default 123456)">
                         </div>
                     </div>
                 </div>
@@ -433,6 +411,38 @@
                         <input id="jilid" type="text" class="form-control" name="jilid"
                                placeholder="Misal: 1" autocomplete="off">
                         <small class="form-text text-muted">Isi bila murid terdaftar dalam unit TPQ.</small>
+                    </div>
+                </div>
+                <h6 class="text-secondary border-bottom pb-2 mb-3">Pengaturan login (opsional)</h6>
+                <small class="form-text text-muted mb-3">
+                    Kosongkan username dan password jika ingin memakai nilai otomatis dari aplikasi.
+                </small>
+                <div class="row mb-3">
+                    <div class="col-md-4 col-sm-offset-4">
+                        <label for="username">Username :</label>
+                    </div>
+                    <div class="col-md-8 col-sm-offset-8">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            </div>
+                            <input id="username" type="text" class="form-control" name="username"
+                                   placeholder="Username (opsional, otomatis)">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 col-sm-offset-4">
+                        <label for="password">Password :</label>
+                    </div>
+                    <div class="col-md-8 col-sm-offset-8">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                            </div>
+                            <input id="password" class="form-control" name="password"
+                                   placeholder="Password (opsional, default 123456)">
+                        </div>
                     </div>
                 </div>
 

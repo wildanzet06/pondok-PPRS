@@ -3,8 +3,8 @@
         <div class="container-fluid">
             <div class="row mb-2 align-items-center">
                 <div class="col-12 col-lg-7 mb-2 mb-lg-0">
-                    <h1 class="mb-0"><i class="fas fa-cog text-primary mr-1"></i> Setting Pembayaran SPP</h1>
-                    <small class="text-muted">Rekening tujuan pembayaran</small>
+                    <h1 class="mb-0"><i class="fas fa-university text-primary mr-1"></i> Rekening Bank untuk Transfer SPP</h1>
+                    <small class="text-muted">Atur rekening yang ditampilkan kepada wali saat membayar melalui transfer</small>
                 </div>
                 <div class="col-12 col-lg-5">
                     <div class="page-aksi">
@@ -37,7 +37,7 @@
                 <div class="col-12">
                     <div class="card card-outline card-success">
                         <div class="card-header">
-                            <h3 class="card-title mb-0">Rekening Tujuan Transfer</h3>
+                            <h3 class="card-title mb-0">Daftar rekening tujuan</h3>
                             <div class="card-tools">
                                 <button type="button" class="btn btn-sm btn-outline-success" id="btn-tambah-rekening">
                                     <i class="fas fa-plus"></i> Tambah Rekening
