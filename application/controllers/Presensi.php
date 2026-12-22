@@ -85,6 +85,9 @@ class Presensi extends CI_Controller {
     private function _rentang($bulan, $tahun) {
         $bulan = max(1, min(12, (int) $bulan));
         $tahun = (int) $tahun;
+        if ($tahun < 2000 || $tahun > 2100) {
+            $tahun = (int) date('Y');
+        }
         $dari   = sprintf('%04d-%02d-01', $tahun, $bulan);
         $sampai = date('Y-m-t', strtotime($dari));
         return array($dari, $sampai, $bulan, $tahun);
