@@ -77,15 +77,20 @@ class Pembayaran_model extends CI_Model {
         return $this->db->get()->result();
     }
     
-    public function get_total_by_bulan($tahun) {
-        $this->db->select('bulan, SUM(jumlah_bayar) as total, COUNT(*) as jumlah');
-        $this->db->where('tahun', $tahun);
-        $this->db->where('status_pembayaran', 'success');
-        $this->db->group_by('bulan');
+    public function get_total_by_bulan($tahun, $unit_id = 0) {
+        $this->db->select('cbt_pembayaran_spp.bulan, SUM(cbt_pembayaran_spp.jumlah_bayar) as total, COUNT(*) as jumlah');
+        $this->db->from('cbt_pembayaran_spp');
+        if ((int) $unit_id > 0) {
+            $this->db->join('cbt_tagihan t', 't.id = cbt_pembayaran_spp.tagihan_id', 'inner');
+            $this->db->where('t.unit_id', (int) $unit_id);
+        }
+        $this->db->where('cbt_pembayaran_spp.tahun', $tahun);
+        $this->db->where('cbt_pembayaran_spp.status_pembayaran', 'success');
+        $this->db->group_by('cbt_pembayaran_spp.bulan');
         // Parameter ketiga FALSE: jangan escape, karena ini ekspresi SQL
         // (kalau di-escape, CI memecahnya per koma dan query jadi tidak valid).
-        $this->db->order_by('FIELD(bulan, "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember")', '', FALSE);
-        return $this->db->get('cbt_pembayaran_spp')->result();
+        $this->db->order_by('FIELD(cbt_pembayaran_spp.bulan, "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember")', '', FALSE);
+        return $this->db->get()->result();
     }
     
     // Fungsi: dapatkan nama kelas siswa - VERSI FINAL
@@ -447,7 +452,7 @@ class Pembayaran_model extends CI_Model {
         }
 
         $this->db->trans_start();
-        $this->db->truncate('cbt_rekening');
+        $this->db->empty_table('cbt_rekening');
         foreach ($data as $d) {
             $this->db->insert('cbt_rekening', $d);
         }
