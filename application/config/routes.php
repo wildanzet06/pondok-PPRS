@@ -71,7 +71,8 @@ $route['translate_uri_dashes'] = FALSE;
 $__remote = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
 $__lokal = ($__remote === '')
     || in_array($__remote, ['127.0.0.1', '::1'], true);
-if (!$__lokal) {
+$__sudah_terpasang = is_file(FCPATH . 'installer/TERPASANG');
+if (!$__lokal || $__sudah_terpasang) {
     foreach (['install', 'update', 'compare'] as $__alat) {
         $route[$__alat] = 'blocked';
         $route[$__alat . '/(:any)'] = 'blocked';
@@ -79,7 +80,7 @@ if (!$__lokal) {
     }
     unset($__alat);
 }
-unset($__remote, $__lokal);
+unset($__remote, $__lokal, $__sudah_terpasang);
 
 /*
  * 'compare' (pembanding database) bisa MENGHAPUS tabel yang tidak terdaftar di
