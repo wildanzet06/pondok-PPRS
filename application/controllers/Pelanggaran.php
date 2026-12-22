@@ -505,12 +505,16 @@ class Pelanggaran extends CI_Controller {
         }
         $this->_harus_post();
 
-        $this->Pelanggaran_model->simpan_setting_sp(
+        $ok = $this->Pelanggaran_model->simpan_setting_sp(
             $this->input->post('sp1'),
             $this->input->post('sp2'),
             $this->input->post('sp3')
         );
-        $this->session->set_flashdata('success', 'Ambang poin Surat Peringatan disimpan.');
+        if ($ok) {
+            $this->session->set_flashdata('success', 'Ambang poin Surat Peringatan disimpan.');
+        } else {
+            $this->session->set_flashdata('error', 'Urutan ambang poin tidak valid. Pastikan SP1 < SP2 < SP3 (minimal 1).');
+        }
         redirect('pelanggaran/surat');
     }
 
