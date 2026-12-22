@@ -8,7 +8,7 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
             <div class="row mb-2 align-items-center">
                 <div class="col-12 col-lg-8 mb-2 mb-lg-0">
                     <h1 class="mb-0"><i class="fas fa-tags text-primary mr-1"></i> Jenis Tagihan</h1>
-                    <small class="text-muted">Master jenis tagihan (bulanan atau sekali bayar)</small>
+                    <small class="text-muted">Atur nama, unit, nominal, dan cara pembayaran untuk tagihan siswa</small>
                 </div>
                 <div class="col-12 col-lg-4">
                     <div class="page-aksi">
@@ -49,11 +49,11 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                             <input type="hidden" name="id" value="<?= $e ? (int) $e->id : 0; ?>">
 
                             <div class="form-group">
-                                <label>Kode</label>
+                                <label>Kode internal</label>
                                 <input type="text" name="kode" maxlength="20" class="form-control"
                                        placeholder="mis. SERAGAM" required
                                        value="<?= $e ? html_escape($e->kode) : ''; ?>">
-                                <small class="text-muted">Huruf/angka tanpa spasi, otomatis huruf besar.</small>
+                                <small class="text-muted">Penanda untuk membedakan jenis tagihan di sistem. Gunakan huruf/angka tanpa spasi; otomatis menjadi huruf besar.</small>
                             </div>
 
                             <div class="form-group">

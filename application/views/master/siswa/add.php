@@ -12,12 +12,13 @@
 
     <section class="content">
         <div class="container-fluid">
-            <br>
             <div class="col-lg-12 p-0">
-                <div class="alert alert-default-danger shadow align-content-center" role="alert">
-                    <strong>Catatan!</strong> untuk import data dari file excel, silahkan download templatenya terlebih
-                    dahulu. Dua kolom terakhir: <b>Unit</b> (mis. <code>MTs,Madin</code> untuk murid dobel) dan
-                    <b>Jilid TPQ</b>. Kosongkan Unit untuk default MTs.
+                <div class="alert alert-info shadow-sm" role="alert">
+                    <strong>Langkah impor:</strong> 1) unduh template, 2) isi data tanpa mengubah susunan kolom,
+                    3) pilih file dan periksa pratinjau di halaman ini, lalu 4) simpan data.
+                    Pratinjau hanya dibaca di browser dan <b>belum menyimpan atau mengubah data siswa</b>.
+                    Dua kolom terakhir adalah <b>Unit</b> (mis. <code>MTs,Madin</code> untuk siswa di dua unit)
+                    dan <b>Jilid TPQ</b>. Kosongkan Unit untuk default MTs.
                 </div>
             </div>
 
@@ -25,17 +26,17 @@
                 <div class="col-xl-4 col-lg-5">
                     <div class="card my-shadow mb-4">
                         <div class="card-header">
-                            <h6 class="card-title">File Excel</h6>
+                            <h6 class="card-title">1. Siapkan file Excel</h6>
                             <?php $url = 'uploads/import/format/format_siswa.xlsx'; ?>
                             <a href="<?= base_url() . $url ?>" class="card-tools btn-success btn btn-sm">
-                                <i class="fas fa-download"></i><span class="ml-2">Download Template</span>
+                                <i class="fas fa-download"></i><span class="ml-2">Unduh template Excel</span>
                             </a>
                         </div>
                         <div class="card-body excel">
                             <?= form_open_multipart('', array('id' => 'formPreviewExcel')); ?>
                             <div class="form-group pb-2">
-                                <label for="upload_file">Pilih file excel</label>
-                                <input type="file" id="input-file-events-excel" name="upload_file" class="dropify"/>
+                                <label for="input-file-events-excel">2. Pilih file yang sudah diisi</label>
+                                <input type="file" id="input-file-events-excel" name="upload_file" class="dropify" accept=".xlsx"/>
                             </div>
                             <?= form_close(); ?>
                         </div>
@@ -45,16 +46,19 @@
                     <div class="card my-shadow mb-4">
                         <?= form_open('', array('id' => 'formUpload')); ?>
                         <div class="card-header">
-                            <h6 class="card-title">Preview</h6>
+                            <h6 class="card-title">3. Periksa pratinjau (belum disimpan)</h6>
                             <button id="submit-excel" name="preview" type="submit"
                                     class="btn btn-sm btn-primary card-tools" disabled="disabled">
-                                <i class="fas fa-cloud-upload-alt mr-2"></i>Upload
+                                <i class="fas fa-save mr-2"></i>4. Simpan data siswa
                             </button>
                         </div>
                         <?= form_close(); ?>
                         <div class="card-body table-responsive" id="file-preview">
+                            <div id="status-preview" class="alert alert-light border small mb-3">
+                                Belum ada pratinjau. Pilih file Excel untuk melihat contoh data sebelum disimpan.
+                            </div>
                             <table id="tableprev" class="mb-4 table table-sm table-striped table-bordered nowrap w-100"></table>
-                            <span class="text-center">Pastikan anda telah mengisi format yang telah disediakan.</span>
+                            <span class="text-muted small">Pratinjau menampilkan maksimal 50 baris. Data baru disimpan setelah tombol di atas ditekan.</span>
                         </div>
                     </div>
                 </div>
@@ -70,6 +74,7 @@
 <script>
     var typeImport = '<?=$tipe?>';
     var dataSiswa;
+    var jumlahBarisPreview = 0;
     $(document).ready(function () {
         ajaxcsrf();
 
@@ -119,6 +124,9 @@
         drEvente.on('dropify.afterClear', function (event, element) {
             $('#submit-excel').attr('disabled', 'disabled');
             $('#tableprev').html('')
+            jumlahBarisPreview = 0;
+            $('#status-preview').removeClass('alert-info alert-danger').addClass('alert-light')
+                .text('Belum ada pratinjau. Pilih file Excel untuk melihat contoh data sebelum disimpan.');
             //dataUpload = '';
         });
 
@@ -139,13 +147,27 @@
             var files = e.target.files || [];
             if (!files.length) return;
 
-            const jsonData = await getDataFromExcel(files[0])
-            createTable(jsonData[jsonData.sheets[0]], '#tableprev')
+            try {
+                const jsonData = await getDataFromExcel(files[0])
+                const data = jsonData[jsonData.sheets[0]];
+                createTable(data, '#tableprev')
+                $('#status-preview').removeClass('alert-light alert-danger').addClass('alert-info')
+                    .text(data.rows.length + ' baris dibaca untuk pratinjau di browser. Belum ada data yang disimpan.');
+            } catch (error) {
+                jumlahBarisPreview = 0;
+                $('#submit-excel').prop('disabled', true);
+                $('#status-preview').removeClass('alert-light alert-info').addClass('alert-danger')
+                    .text('File tidak dapat dibaca. Pastikan file menggunakan template Excel yang benar.');
+                console.error('Gagal membaca pratinjau Excel:', error);
+            }
         });
 
         $('#formUpload').on('submit', function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
+            if (!window.confirm('Simpan data dari ' + jumlahBarisPreview + ' baris yang sudah diperiksa? Data akan diproses sesuai validasi sistem.')) {
+                return;
+            }
             console.log("data:", Object.fromEntries(dataSiswa));
 
             var url = typeImport === "add" ? "datasiswa/do_import" : "datasiswa/updateall";
@@ -220,6 +242,8 @@
     }
 
     function createTable(list, selector) {
+        jumlahBarisPreview = list.rows.length;
+        $(selector).empty();
         let cols = Headers(list.header, selector);
         let len = list.rows.length;
         if (list.rows.length > 50) len = 50;
@@ -277,52 +301,51 @@
             reader.onload = async () => {
                 try {
                     const buffer = reader.result;
-                    wb.xlsx.load(buffer).then(workbook => {
-                        let dataFiles = {}
-                        workbook.eachSheet((sheet, id) => {
-                            if (!dataFiles['sheets']) dataFiles['sheets'] = []
-                            dataFiles['sheets'].push(sheet.name)
-                            let cols = {
-                                'name': sheet.name,
-                                'header': [],
-                                'rows': []
-                            }
-                            //let head = []
-                            sheet.eachRow({includeEmpty: true}, (row, rowIndex) => {
-                                let obj = {}
-                                for (let i = 0; i < row.values.length; i++) {
-                                    if (rowIndex === 1) {
-                                        if (row.values[i]) {
-                                            let val = row.values[i] || 'val-'+i;
-                                            if (isRichValue(row.values[i])) {
-                                                val = richToString(row.values[i])
-                                            }
-                                            if (val && val.includes('|')) val = val.split('|')[0]
-                                            let h = {
-                                                label: val,
-                                                value: i//key,
-                                            }
-                                            cols.header.push(h)
-                                        }
-                                    } else {
-                                        let val = row.values[i] || '';
+                    const workbook = await wb.xlsx.load(buffer);
+                    let dataFiles = {}
+                    workbook.eachSheet((sheet, id) => {
+                        if (!dataFiles['sheets']) dataFiles['sheets'] = []
+                        dataFiles['sheets'].push(sheet.name)
+                        let cols = {
+                            'name': sheet.name,
+                            'header': [],
+                            'rows': []
+                        }
+                        //let head = []
+                        sheet.eachRow({includeEmpty: true}, (row, rowIndex) => {
+                            let obj = {}
+                            for (let i = 0; i < row.values.length; i++) {
+                                if (rowIndex === 1) {
+                                    if (row.values[i]) {
+                                        let val = row.values[i] || 'val-'+i;
                                         if (isRichValue(row.values[i])) {
                                             val = richToString(row.values[i])
                                         }
-                                        if (i===2||i===3||i===14||i===19||i===20||i===30||i===36||i===42) {
-                                            val = val.replace("'", "")
-                                            console.log('index', i, val)
+                                        if (val && val.includes('|')) val = val.split('|')[0]
+                                        let h = {
+                                            label: val,
+                                            value: i//key,
                                         }
-                                        obj[i] = val
+                                        cols.header.push(h)
                                     }
+                                } else {
+                                    let val = row.values[i] || '';
+                                    if (isRichValue(row.values[i])) {
+                                        val = richToString(row.values[i])
+                                    }
+                                    if (i===2||i===3||i===14||i===19||i===20||i===30||i===36||i===42) {
+                                        val = val.replace("'", "")
+                                        console.log('index', i, val)
+                                    }
+                                    obj[i] = val
                                 }
-                                cols.rows.push(obj)
-                            })
-                            cols.rows = removeEmptyObjects(cols.rows)
-                            dataFiles[sheet.name] = cols
+                            }
+                            cols.rows.push(obj)
                         })
-                        resolve(dataFiles)
+                        cols.rows = removeEmptyObjects(cols.rows)
+                        dataFiles[sheet.name] = cols
                     })
+                    resolve(dataFiles)
                 } catch (err) {
                     reject(err)
                 }
