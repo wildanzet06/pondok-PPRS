@@ -21,6 +21,14 @@ if (!function_exists('skema_tambahan_pastikan')) {
         }
         $selesai = true;
 
+        // Penanda versi skema agar puluhan query DDL/field_exists/UPDATE tidak
+        // dijalankan ulang pada setiap request setelah skema sudah up-to-date.
+        $versi_skema = '2026-12-22-v1';
+        $penanda_skema = APPPATH . 'cache/skema_tambahan.ver';
+        if (is_file($penanda_skema) && trim((string) @file_get_contents($penanda_skema)) === $versi_skema) {
+            return true;
+        }
+
         $tabel = array(
             'master_unit', 'master_siswa_unit', 'master_jilid', 'master_kelas_label',
             'cbt_pembayaran_spp', 'cbt_setting_spp', 'cbt_jenis_tagihan', 'cbt_tagihan',
@@ -319,7 +327,8 @@ if (!function_exists('skema_tambahan_pastikan')) {
         // Enam kelas Madin: Putra 1-3 dan Putri 1-3. Dibuat sebagai kelas
         // nyata supaya pengelompokan di /datasiswa memakai master_kelas,
         // tetapi presensi Madin tetap memakai kelas virtual "Seluruh santri".
-        $id_madin = (int) $db->query("SELECT id_unit FROM master_unit WHERE kode = 'madin' LIMIT 1")->row()->id_unit;
+        $madin_row = $db->query("SELECT id_unit FROM master_unit WHERE kode = 'madin' LIMIT 1")->row();
+        $id_madin = $madin_row ? (int) $madin_row->id_unit : 2;
         if ($id_madin <= 0) {
             $id_madin = 2;
         }
@@ -421,6 +430,10 @@ if (!function_exists('skema_tambahan_pastikan')) {
                     }
                 }
             }
+        }
+
+        if (isset($penanda_skema) && is_dir(dirname($penanda_skema)) && is_writable(dirname($penanda_skema))) {
+            @file_put_contents($penanda_skema, $versi_skema . PHP_EOL);
         }
 
         $db->db_debug = $debug;
@@ -711,8 +724,14 @@ if (!function_exists('siswa_akun_aktifkan')) {
         $nis = $ambil('nis');
         $email = ($nis !== '' ? $nis : $username) . '@siswa.com';
         $lama = $CI->db->get_where('users', array('email' => $email))->row();
-        if ($lama && !$CI->ion_auth->delete_user($lama->id)) {
-            return false;
+        if ($lama) {
+            // Hindari menghapus akun user lain (admin/guru/siswa lain) yang kebetulan
+            // memiliki email sama; gunakan email alternatif berbasis username.
+            $email = $username . '@siswa.com';
+            $lama_alt = $CI->db->get_where('users', array('email' => $email))->row();
+            if ($lama_alt) {
+                return false;
+            }
         }
 
         $nama = preg_split('/\s+/', trim($ambil('nama')));
