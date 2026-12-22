@@ -112,6 +112,7 @@ if ($__embed || $__dari_hasil) {
     <!-- /texarea editor; -->
     <!-- Custom CSS -->
     <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/mystyle.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/button-foundation.css?v=<?= file_exists(FCPATH.'assets/app/css/button-foundation.css') ? filemtime(FCPATH.'assets/app/css/button-foundation.css') : APP_VERSION ?>">
     <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/font-material.css">
 
     <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/bootstrap-icon/bootstrap-icons.css">

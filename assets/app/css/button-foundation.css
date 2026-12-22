@@ -1,0 +1,121 @@
+/* Fondasi tombol bersama untuk semua halaman aplikasi. */
+.btn {
+    min-height: 44px;
+    line-height: 1.25;
+    border-radius: 8px;
+    vertical-align: middle;
+}
+
+.btn:not(.btn-sm):not(.btn-lg):not(.btn-xs) {
+    padding: .55rem .85rem;
+}
+
+.btn.btn-sm {
+    min-height: 40px;
+    padding: .35rem .7rem;
+}
+
+.btn.btn-lg {
+    min-height: 48px;
+    padding: .6rem 1rem;
+}
+
+.btn.btn-xs {
+    min-height: 36px;
+    padding: .25rem .45rem;
+}
+
+button.btn:not(.btn-block),
+a.btn:not(.btn-block) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn i,
+.btn .fas,
+.btn .far,
+.btn .fab,
+.btn .fa {
+    line-height: 1;
+}
+
+.btn:focus-visible,
+button:focus-visible,
+a.btn:focus-visible {
+    outline: 3px solid rgba(47, 111, 189, .32);
+    outline-offset: 2px;
+}
+
+.btn.btn-tool,
+.btn.btn-icon,
+button[data-toggle="tooltip"]:not(.btn-block) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: .375rem;
+}
+
+.btn-group > .btn {
+    min-height: 44px;
+}
+
+.dropdown-menu .dropdown-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+
+.modal-footer {
+    gap: .5rem;
+}
+
+.modal-footer > .btn,
+.modal-footer > form {
+    margin: 0;
+}
+
+@media (max-width: 575.98px) {
+    .card-footer,
+    .modal-footer,
+    .box-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .card-footer > .btn,
+    .card-footer > form,
+    .card-footer > .btn-group,
+    .modal-footer > .btn,
+    .modal-footer > form,
+    .box-footer > .btn,
+    .box-footer > form {
+        flex: 1 1 auto;
+    }
+
+    .card-footer > form > .btn,
+    .modal-footer > form > .btn,
+    .box-footer > form > .btn {
+        width: 100%;
+    }
+
+    .table .btn:not(.btn-block),
+    .table .btn-sm,
+    .table .btn-xs {
+        min-height: 44px;
+    }
+
+    .table .btn-xs {
+        min-width: 44px;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
