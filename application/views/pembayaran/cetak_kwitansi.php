@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Kwitansi - <?= $pembayaran->nama; ?></title>
+    <title>Kwitansi - <?= html_escape($pembayaran->nama); ?></title>
     <style>
         body { font-family: Arial, sans-serif; margin: 20px; }
         .kwitansi { border: 2px solid #333; padding: 30px; max-width: 800px; margin: 0 auto; }
@@ -18,13 +18,13 @@
 </head>
 <body>
     <div class="no-print" style="text-align: center; margin-bottom: 20px;">
-        <button onclick="window.print()" style="padding: 10px 20px; font-size: 16px;">ðŸ–¨ï¸ Print</button>
-        <button onclick="window.close()" style="padding: 10px 20px; font-size: 16px;">âœ• Close</button>
+        <button onclick="window.print()" style="padding: 10px 20px; font-size: 16px;">&#128424; Print</button>
+        <button onclick="window.close()" style="padding: 10px 20px; font-size: 16px;">&times; Close</button>
     </div>
     
     <div class="kwitansi">
         <div class="header">
-            <h2 style="margin: 0;"><?= $setting->nama_aplikasi ?? 'SEKOLAH'; ?></h2>
+            <h2 style="margin: 0;"><?= html_escape($setting->nama_aplikasi ?? 'SEKOLAH'); ?></h2>
             <p style="margin: 5px 0;">KWITANSI PEMBAYARAN</p>
             <p style="margin: 5px 0; font-size: 12px;">No: <?= str_pad($pembayaran->id, 6, '0', STR_PAD_LEFT); ?>/KWT/<?= date('Y', strtotime($pembayaran->tanggal_bayar)); ?></p>
         </div>
@@ -32,15 +32,15 @@
         <table>
             <tr>
                 <td style="width: 150px;"><strong>Telah Terima Dari</strong></td>
-                <td>: <?= $pembayaran->nama; ?></td>
+                <td>: <?= html_escape($pembayaran->nama); ?></td>
             </tr>
             <tr>
                 <td><strong>NIS</strong></td>
-                <td>: <?= $pembayaran->nis; ?></td>
+                <td>: <?= html_escape($pembayaran->nis); ?></td>
             </tr>
             <tr>
                 <td><strong>Kelas</strong></td>
-                <td>: <?= $this->Pembayaran_model->get_nama_kelas_siswa($pembayaran->siswa_id); ?></td>
+                <td>: <?= html_escape($this->Pembayaran_model->get_nama_kelas_siswa($pembayaran->siswa_id)); ?></td>
             </tr>
             <tr>
                 <td><strong>Untuk Pembayaran</strong></td>
