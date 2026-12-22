@@ -60,6 +60,11 @@ class Bacaan extends CI_Controller {
             return;
         }
 
+        if ($id > 0 && !$this->bacaan_boleh($id)) {
+            $this->output_json(array('status' => false, 'msg' => 'Anda tidak berhak mengubah bacaan ini.'));
+            return;
+        }
+
         $id = $this->bacaan_model->simpan($judul, $isi, $id);
         $this->output_json(array('status' => true, 'msg' => 'Bacaan disimpan.', 'id_bacaan' => $id));
     }
@@ -155,9 +160,27 @@ class Bacaan extends CI_Controller {
         return $bank && (int) $bank->bank_guru_id === (int) $guru->id_guru;
     }
 
+    /** Guru hanya boleh mengubah/menghapus bacaan miliknya sendiri; admin bebas. */
+    private function bacaan_boleh($id_bacaan) {
+        if ($this->ion_auth->is_admin()) {
+            return true;
+        }
+        $user = $this->ion_auth->user()->row();
+        if (!$user) {
+            return false;
+        }
+        $row = $this->bacaan_model->get($id_bacaan);
+        return $row && isset($row->created_by) && (int) $row->created_by === (int) $user->id;
+    }
+
     public function hapus($id = 0) {
         if ($this->input->method() !== 'post') {
             show_error('Metode tidak diizinkan.', 405);
+        }
+        $id = (int) $id;
+        if (!$this->bacaan_boleh($id)) {
+            $this->output_json(array('status' => false, 'msg' => 'Anda tidak berhak menghapus bacaan ini.'));
+            return;
         }
         $this->bacaan_model->hapus($id);
         $this->output_json(array('status' => true, 'msg' => 'Bacaan dihapus.'));
