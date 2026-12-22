@@ -287,7 +287,7 @@ $qs_filter = http_build_query(array_filter($filter));
                                                     </button>
                                                 <?php endif; ?>
                                             <?php endif; ?>
-                                        <?php if (($t->status != 'lunas' || $t->gratis) && empty($t->seikhlasnya)): ?>
+                                        <?php if (($t->status == 'belum' || $t->gratis) && (int) $t->terbayar === 0 && (int) $t->pending_manual === 0 && empty($t->seikhlasnya)): ?>
                                             <button type="button" class="btn btn-warning btn-xs"
                                                     onclick="ubahDiskon(<?= (int) $t->id; ?>, <?= (int) $t->nominal; ?>, <?= (int) $t->diskon; ?>, '<?= html_escape(addslashes($t->nama)); ?>')"
                                                     title="Atur diskon tagihan" aria-label="Atur diskon tagihan">
