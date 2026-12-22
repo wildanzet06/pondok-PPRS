@@ -1,9 +1,19 @@
+<?php
+$__db_nama = (isset($setting) && !empty($setting->nama_aplikasi)) ? $setting->nama_aplikasi : 'CBT';
+?>
 <!-- Navbar -->
 <nav class="main-header navbar navbar-expand navbar-white navbar-light shadow">
+    <!-- Bar atas khusus HP/tablet -->
+    <div class="db-mobile-bar d-lg-none">
+        <a class="db-mobile-brand" href="<?= base_url('dashboard') ?>"><?= html_escape($__db_nama) ?></a>
+        <a class="db-mobile-menu-btn" href="#" role="button" data-widget="pushmenu" aria-label="Buka menu">Menu</a>
+    </div>
     <!-- Left navbar links -->
     <ul class="navbar-nav">
         <li class="nav-item">
-            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Menu" title="Menu">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </a>
         </li>
 
         <li class="nav-item">

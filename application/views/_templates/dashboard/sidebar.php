@@ -144,7 +144,7 @@
             {
                 'header': 'HOME', 'cbt': '1',
                 'menu': [
-                    {'name': 'Dashboard', 'link': 'dashboard', 'icon': 'fas fa-desktop', 'cbt': '1'},
+                    {'name': 'Beranda', 'link': 'dashboard', 'icon': 'fas fa-desktop', 'cbt': '1'},
                     <?php if ($this->ion_auth->in_group('siswa')): ?>
                     {'name': 'Ekstrakurikuler', 'link': 'siswa/ekstra', 'icon': 'fas fa-chess'},
                     <?php endif; ?>
@@ -157,10 +157,10 @@
                         ]
                     },
                     {
-                        'name': 'Statistik Sekolah', 'link': 'statistik', 'icon': 'fas fa-chart-pie', 'cbt': '1'
+                        'name': 'Statistik sekolah', 'link': 'statistik', 'icon': 'fas fa-chart-pie', 'cbt': '1'
                     },
                     {
-                        'name': 'Data Umum', 'icon': 'fas fa-server', 'cbt': '1',
+                        'name': 'Data umum', 'icon': 'fas fa-server', 'cbt': '1',
                         'submenu': [
                             {'name':"Tahun Pelajaran", 'link':"datatahun", 'icon': 'far fa-calendar-check'},
                             {'name':"Mata Pelajaran", 'link':"datamapel", 'icon': 'fa fa-book', 'tersembunyi': true},
@@ -197,14 +197,14 @@
                 'header': 'PELAKSANAAN', 'cbt': '1',
                 'menu': [
                     {
-                        'name': 'Presensi Kelas', 'icon': 'fas fa-user-check', 'cbt': '1',
+                        'name': 'Presensi kelas', 'icon': 'fas fa-user-check', 'cbt': '1',
                         'submenu': [
                             {'name': 'Isi Presensi', 'link': 'presensi', 'icon': 'fas fa-clipboard-check'},
                             {'name': 'Rekap Presensi', 'link': 'presensi/rekap', 'icon': 'fas fa-chart-bar'}
                         ]
                     },
                     {
-                        'name': 'Poin Pelanggaran', 'icon': 'fas fa-exclamation-triangle', 'cbt': '1',
+                        'name': 'Poin pelanggaran', 'icon': 'fas fa-exclamation-triangle', 'cbt': '1',
                         'submenu': [
                             {'name': 'Input Pelanggaran', 'link': 'pelanggaran', 'icon': 'fas fa-edit'},
                             {'name': 'Rekap Pelanggaran', 'link': 'pelanggaran/rekap', 'icon': 'fas fa-chart-bar'},
@@ -252,7 +252,7 @@
                     },
                 ]
             },
-            {'name': 'LOGOUT', 'link': 'auth/logout', 'icon': 'fas fa-sign-out-alt',  'cbt': '1'},
+            {'name': 'Keluar', 'link': 'auth/logout', 'icon': 'fas fa-sign-out-alt',  'cbt': '1'},
         ];
 
         var isLogin = null;
@@ -306,8 +306,8 @@
                         var isActive = opened ? 'active' : '';
                         htmlMenu += '<li class="nav-item has-treeview ' + isOpen + '">';
                         htmlMenu += '<a href="#" class="nav-link ' + isActive + '">';
-                        htmlMenu += '<i class="nav-icon ' + menu.icon + '"></i>';
-                        htmlMenu += '<p>' + menu.name + '<i class="fas fa-angle-left right"></i></p>';
+                        htmlMenu += '<i class="nav-icon ' + menu.icon + '" aria-hidden="true"></i>';
+                        htmlMenu += '<p>' + menu.name + '<i class="fas fa-angle-left right" aria-hidden="true"></i></p>';
                         htmlMenu += '</a><ul class="nav nav-treeview">';
                         menu.submenu.forEach(function (sub) {
                             if (sub.tersembunyi && !tampilkanTersembunyi) {
@@ -316,7 +316,7 @@
                             var subActive = isSubActive(sub, menu.submenu) ? 'active' : '';
                             htmlMenu += '<li class="nav-item">';
                             htmlMenu += '<a href="' + base_url + sub.link + '" class="nav-link ' + subActive + '">';
-                            htmlMenu += '<i class="' + sub.icon + ' nav-icon"></i>';
+                            htmlMenu += '<i class="' + sub.icon + ' nav-icon" aria-hidden="true"></i>';
                             htmlMenu += '<p>' + sub.name + '</p>';
                             htmlMenu += '</a></li>';
                         });
@@ -325,15 +325,15 @@
                         var menuPath = page + '/' + pageact;
                         var menuActive = (page === menu.link || menuPath === menu.link) ? 'active' : '';
                         htmlMenu += '<li class="nav-item"><a href="' + base_url + menu.link + '" class="nav-link ' + menuActive + '">';
-                        htmlMenu += '<i class="nav-icon ' + menu.icon + '"></i>';
+                        htmlMenu += '<i class="nav-icon ' + menu.icon + '" aria-hidden="true"></i>';
                         htmlMenu += '<p>' + menu.name + '</p>';
                         htmlMenu += '</a></li>';
                     }
                 });
             } else {
                 htmlMenu += '<hr /><li class="nav-item">';
-                htmlMenu += '<a href="#" onclick="logout()" class="nav-link">';
-                htmlMenu += '<i class="' + header.icon + ' nav-icon"></i>';
+                htmlMenu += '<a href="#" onclick="logout()" class="nav-link menu-logout">';
+                htmlMenu += '<i class="' + header.icon + ' nav-icon" aria-hidden="true"></i>';
                 htmlMenu += '<p>' + header.name + '</p>';
                 htmlMenu += '</a></li>';
             }
@@ -344,13 +344,16 @@
             treeMenu.innerHTML = htmlMenu;
         }
 
-        // PRD Menu Atas (mobile): tombol Tutup + Esc menutup menu.
+        // Drawer mobile (PushMenu AdminLTE): tombol Tutup / Esc / klik overlay menutup menu.
         function closeMobileSidebar() {
             if (window.innerWidth > 991.98) return;
+            var $btn = window.jQuery ? window.jQuery('[data-widget="pushmenu"]') : null;
+            if ($btn && $btn.length && typeof $btn.PushMenu === 'function') {
+                $btn.PushMenu('collapse');
+                return;
+            }
             document.body.classList.remove('sidebar-open');
             document.body.classList.add('sidebar-closed', 'sidebar-collapse');
-            var ov = document.getElementById('sidebar-overlay');
-            if (ov) ov.remove();
         }
         var closeBtn = document.getElementById('db-sidebar-close');
         if (closeBtn) {

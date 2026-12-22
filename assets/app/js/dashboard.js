@@ -691,7 +691,7 @@ $(document).ready(function(){
 					var clr = colorBg[value.log_type] || 'secondary';
 					var tgl = value.log_time ? formatTanggal(value.log_time) : '';
 					var desk = value.log_desc == null ? '' : String(value.log_desc);
-					if (String(value.log_type) === '1' && desk.toLowerCase() === 'login') {
+					if (desk.toLowerCase() === 'login') {
 						desk = 'masuk ke sistem';
 					}
 					ul += '  <li class="item">' +
@@ -724,4 +724,56 @@ $(document).ready(function(){
 	if (window.tampilkanFiturTersembunyi !== false) {
 		getPosts();
 	}
+
+	// Pencarian menu (sisi browser): mencari nama menu yang tampil di sidebar.
+	(function () {
+		var input = document.getElementById('db-cari-menu');
+		var box = document.getElementById('db-cari-hasil');
+		if (!input || !box) return;
+
+		function daftarMenu() {
+			var hasil = [];
+			var links = document.querySelectorAll('#tree-menus a.nav-link[href]');
+			for (var i = 0; i < links.length; i++) {
+				var a = links[i];
+				var href = a.getAttribute('href') || '';
+				if (!href || href === '#' || href.indexOf('logout') !== -1) continue;
+				var p = a.querySelector('p');
+				var label = (p ? p.textContent : a.textContent).replace(/\s+/g, ' ').trim();
+				if (!label) continue;
+				hasil.push({ label: label, href: href });
+			}
+			return hasil;
+		}
+
+		function tutup() {
+			box.hidden = true;
+			box.innerHTML = '';
+		}
+
+		function tampilkan(q) {
+			var cari = String(q || '').trim().toLowerCase();
+			if (!cari) { tutup(); return; }
+			var cocok = daftarMenu().filter(function (it) {
+				return it.label.toLowerCase().indexOf(cari) !== -1;
+			});
+			if (!cocok.length) {
+				box.innerHTML = '<div class="db-cari-kosong">Menu tidak ditemukan</div>';
+			} else {
+				box.innerHTML = cocok.slice(0, 10).map(function (it) {
+					return '<a class="db-cari-item" href="' + esc(it.href) + '">' + esc(it.label) + '</a>';
+				}).join('');
+			}
+			box.hidden = false;
+		}
+
+		input.addEventListener('input', function () { tampilkan(this.value); });
+		input.addEventListener('focus', function () { if (this.value.trim()) tampilkan(this.value); });
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' || e.key === 'Esc') { tutup(); this.blur(); }
+		});
+		document.addEventListener('click', function (e) {
+			if (!e.target || !e.target.closest || !e.target.closest('.db-cari')) tutup();
+		});
+	})();
 });

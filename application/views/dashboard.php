@@ -9,13 +9,18 @@
         ['datasiswa/add', 'Tambah siswa', 'Daftarkan siswa baru', 'fa-user-plus', 'ungu'],
         ['pelanggaran', 'Catat pelanggaran', 'Tambah poin siswa', 'fa-exclamation-triangle', 'oranye'],
     ];
-    $smtAktif = isset($smt_active) && !empty($smt_active->smt) ? $smt_active->smt : (isset($smt_active->nama_smt) ? $smt_active->nama_smt : '-');
+    $smtAktif = isset($smt_active) && !empty($smt_active->nama_smt) ? $smt_active->nama_smt : (isset($smt_active->smt) ? $smt_active->smt : '-');
     $tpAktif = isset($tp_active) && !empty($tp_active->tahun) ? $tp_active->tahun : '-';
     ?>
     <section class="content-header db-sapa">
         <div class="container-fluid">
             <h1 class="db-sapa-title"><span id="db-waktu">Selamat datang</span>, <?= html_escape($nama) ?></h1>
-            <p class="db-sapa-sub"><span id="db-tanggal"></span><span class="db-sapa-dot" aria-hidden="true"> · </span>Tahun ajaran <?= html_escape($tpAktif) ?>, semester <?= html_escape($smtAktif) ?></p>
+            <p class="db-sapa-sub"><span id="db-tanggal"></span><span class="db-sapa-dot" aria-hidden="true">&middot;</span>Tahun ajaran <?= html_escape($tpAktif) ?>, semester <?= html_escape($smtAktif) ?></p>
+            <div class="db-cari">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input type="search" id="db-cari-menu" placeholder="Cari menu&hellip;" autocomplete="off" aria-label="Cari menu" aria-controls="db-cari-hasil">
+                <div id="db-cari-hasil" class="db-cari-hasil" role="listbox" hidden></div>
+            </div>
         </div>
     </section>
 
@@ -35,8 +40,29 @@
             </div>
 
             <div class="row db-baris-utama">
-                <div class="col-12<?= $tampilkanTersembunyi ? ' col-lg-4' : '' ?>">
-<?php if ($tampilkanTersembunyi): ?>
+                <div class="col-12">
+                    <div class="card my-shadow db-card-aktivitas">
+                        <div class="card-header db-card-aktivitas-header">
+                            <h2 class="card-title db-card-aktivitas-title">Aktivitas terbaru</h2>
+                            <div class="card-tools">
+                                <?php if ($this->ion_auth->is_admin()): ?>
+                                <button type="button" onclick="hapusLogAktivitas()" class="btn btn-sm btn-outline-danger db-btn-hapus-riwayat">
+                                    <i class="fa fa-trash" aria-hidden="true"></i> Hapus riwayat
+                                </button>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <div class="card-body db-card-aktivitas-body">
+                            <div id="log-list" aria-live="polite">
+                                <p class="db-log-state">Memuat aktivitas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php if ($tampilkanTersembunyi): ?>
+            <div class="row db-baris-tersembunyi">
+                <div class="col-12 col-lg-4">
                     <div class="card card-primary my-shadow">
                         <div class="card-header">
                             <div class="card-title">
@@ -142,25 +168,8 @@
                             </div>
                         </div>
                     </div>
-                    <?php endif; ?>
-                    <div class="card my-shadow db-card-aktivitas">
-                        <div class="card-header db-card-aktivitas-header">
-                            <h2 class="card-title db-card-aktivitas-title">Aktivitas terbaru</h2>
-                            <div class="card-tools">
-                                <button type="button" onclick="hapusLogAktivitas()" class="btn btn-sm btn-outline-danger db-btn-hapus-riwayat">
-                                    <i class="fa fa-trash" aria-hidden="true"></i> Hapus riwayat
-                                </button>
-                            </div>
-                        </div>
-                        <div class="card-body db-card-aktivitas-body">
-                            <div id="log-list" aria-live="polite">
-                                <p class="db-log-state">Memuat aktivitas...</p>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-                <?php if ($tampilkanTersembunyi): ?>
-                <div class="col-md-8">
+                <div class="col-12 col-lg-8">
                     <div class="card card-danger my-shadow">
                         <div class="card-header">
                             <h4 class="card-title">Penilaian</h4>
@@ -268,6 +277,10 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
                     <div class="card card-light my-shadow mb-3">
                         <div class="card-header"><b>INFO/PENGUMUMAN</b></div>
                         <div class="card-body">
@@ -286,8 +299,8 @@
                         </div>
                     </div>
                 </div>
-                <?php endif; ?>
             </div>
+            <?php endif; ?>
             <?php if ($this->ion_auth->is_admin() && $tampilkanTersembunyi): ?>
                 <!-- Pemberitahuan ujian buatan guru (PRD 5.1). Dashboard_model tidak diubah;
                      data diambil lewat AJAX ke endpoint modul Ujian Sekolah. -->
@@ -404,13 +417,32 @@
     (function () {
         var now = new Date();
         var jam = now.getHours();
+        var bagian = {};
+        try {
+            var fmt = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false,
+                year: 'numeric', month: 'numeric', day: 'numeric'
+            });
+            fmt.formatToParts(now).forEach(function (p) { bagian[p.type] = p.value; });
+        } catch (e) {}
+        if (bagian.hour) {
+            jam = parseInt(bagian.hour, 10) % 24;
+        }
         var waktu = (jam >= 4 && jam < 11) ? 'pagi'
             : (jam >= 11 && jam < 15) ? 'siang'
             : (jam >= 15 && jam < 18) ? 'sore' : 'malam';
         var elW = document.getElementById('db-waktu');
         var elT = document.getElementById('db-tanggal');
         if (elW) elW.textContent = 'Selamat ' + waktu;
-        if (elT && typeof dateToStringDay === 'function') elT.textContent = dateToStringDay(now);
+        if (elT && typeof dateToStringDay === 'function') {
+            if (bagian.year && bagian.month && bagian.day) {
+                elT.textContent = dateToStringDay(new Date(
+                    Number(bagian.year), Number(bagian.month) - 1, Number(bagian.day)
+                ));
+            } else {
+                elT.textContent = dateToStringDay(now);
+            }
+        }
     })();
     adaJadwalUjian = '<?=count($ada_ujian)?>';
     localStorage.setItem('ada_jadwal_ujian', adaJadwalUjian);
