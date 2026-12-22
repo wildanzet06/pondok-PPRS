@@ -58,7 +58,7 @@
                             <div class="col-12 col-md-4">
                                 <div class="form-group mb-0">
                                     <label>Tahun</label>
-                                    <input type="number" name="tahun" class="form-control" value="<?= $filter['tahun'] ?: date('Y'); ?>">
+                                    <input type="number" name="tahun" class="form-control" value="<?= html_escape($filter['tahun'] ?: date('Y')); ?>">
                                 </div>
                             </div>
                             <div class="col-12 col-md-4">
@@ -87,7 +87,7 @@
             <?php if(!empty($total_by_bulan)): ?>
             <div class="card card-outline card-success">
                 <div class="card-header">
-                    <h3 class="card-title mb-0">Rekap Penerimaan per Bulan (<?= $filter['tahun'] ?: date('Y'); ?>)</h3>
+                    <h3 class="card-title mb-0">Rekap Penerimaan per Bulan (<?= html_escape($filter['tahun'] ?: date('Y')); ?>)</h3>
                 </div>
                 <div class="card-body table-responsive">
                     <table class="table table-sm table-bordered">
@@ -137,10 +137,10 @@
                             <?php $no = 1; foreach($laporan as $row): ?>
                             <tr>
                                 <td><?= $no++; ?></td>
-                                <td><?= $row->nis; ?></td>
-                                <td><?= $row->nama; ?></td>
+                                <td><?= html_escape($row->nis); ?></td>
+                                <td><?= html_escape($row->nama); ?></td>
                                 <td><?= html_escape(unit_nama(isset($row->unit_id) ? $row->unit_id : 0)); ?></td>
-                                <td><?= $this->Pembayaran_model->get_nama_kelas_siswa($row->siswa_id); ?></td>
+                                <td><?= html_escape($this->Pembayaran_model->get_nama_kelas_siswa($row->siswa_id)); ?></td>
                                 <td><?= html_escape($row->untuk); ?></td>
                                 <td class="text-nowrap">
                                     Rp <?= number_format($row->jumlah_bayar, 0, ',', '.'); ?>
