@@ -147,6 +147,10 @@
         var siswaAktif = null;
         var tagihanAktif = null;
 
+        function esc(s) {
+            return $('<div>').text(s == null ? '' : String(s)).html();
+        }
+
         function rupiah(n) {
             return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
         }
@@ -244,8 +248,8 @@
             }
 
             $r.html(
-                '<div><b>' + siswaAktif.nama + '</b> · Kelas ' + siswaAktif.nama_kelas + ' · NIS ' + siswaAktif.nis + '</div>' +
-                '<div class="text-muted">Untuk: ' + label + '</div>' +
+                '<div><b>' + esc(siswaAktif.nama) + '</b> · Kelas ' + esc(siswaAktif.nama_kelas) + ' · NIS ' + esc(siswaAktif.nis) + '</div>' +
+                '<div class="text-muted">Untuk: ' + esc(label) + '</div>' +
                 '<div class="mt-1">Jumlah: <b>' + rupiah(jumlah) + '</b>' + keteranganSisa +
                 '</div>'
             );
@@ -369,6 +373,16 @@
                         $('#teks-sukses').text(r.msg);
                         $('#btn-cetak').attr('href', r.kwitansi);
                         $('#kotak-sukses').removeClass('d-none');
+                        // Segarkan daftar tagihan siswa agar sisa terbaru tampil & cegah dobel submit
+                        if (siswaAktif && siswaAktif.id_siswa) {
+                            var sid = siswaAktif.id_siswa;
+                            $.getJSON(URL_TAGIHAN + '/' + sid, function (rt) {
+                                if (rt && rt.status && siswaAktif && siswaAktif.id_siswa === sid) {
+                                    renderTagihan(rt.tagihan);
+                                }
+                            });
+                        }
+                        $('#f-catatan').val('');
                         $('html, body').animate({scrollTop: 0}, 150);
                     },
                     error: function (xhr) {
