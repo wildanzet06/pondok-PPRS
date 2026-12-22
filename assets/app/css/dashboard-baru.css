@@ -147,3 +147,56 @@ body:not(.layout-top-nav) .main-sidebar .fitur-toggle:focus-visible .fitur-toggl
 /* Small screens: tap targets >=44px */
 .db-kartu, .db-btn-hapus-riwayat, .main-header .nav-link[data-widget="pushmenu"]{min-height:44px;}
 .main-header .nav-link[data-widget="pushmenu"]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;}
+
+/* ===== Menu atas HP/tablet (<992px) - PRD Menu Atas di Smartphone ===== */
+.db-brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.db-brand-home{display:flex;align-items:center;min-width:0;color:inherit !important;text-decoration:none !important;overflow:hidden;}
+.db-brand-home .brand-image{flex:0 0 auto;}
+.db-brand-home .brand-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.db-sidebar-close{display:none;}
+
+@media (max-width: 991.98px){
+  body:not(.layout-top-nav) .main-sidebar,
+  body:not(.layout-top-nav) .main-sidebar.sidebar-light-teal{
+    position:fixed !important;
+    top:0 !important; left:0 !important; right:0 !important; bottom:auto !important;
+    width:100% !important; min-width:100% !important; max-width:100% !important;
+    height:auto !important; max-height:85vh !important;
+    overflow-y:auto !important; overflow-x:hidden !important;
+    border-radius:0 0 20px 20px;
+    box-shadow:0 10px 28px rgba(0,0,0,.28) !important;
+    transform:translateY(-110%) !important;
+    transition:transform .22s ease;
+    z-index:1050 !important;
+    margin:0 !important;
+  }
+  body:not(.layout-top-nav).sidebar-open .main-sidebar,
+  body:not(.layout-top-nav).sidebar-open .main-sidebar.sidebar-light-teal{
+    transform:translateY(0) !important;
+  }
+  /* Netralisir push/geser bawaan AdminLTE */
+  body:not(.layout-top-nav).sidebar-open .content-wrapper,
+  body:not(.layout-top-nav).sidebar-open .main-footer,
+  body:not(.layout-top-nav).sidebar-open .main-header{
+    margin-left:0 !important;
+    transform:none !important;
+  }
+  body:not(.layout-top-nav) .main-sidebar .sidebar{height:auto !important;overflow:visible !important;padding-bottom:10px;}
+  body:not(.layout-top-nav) .db-brand-row{padding-right:12px !important;}
+  .db-sidebar-close{
+    display:inline-flex;align-items:center;gap:8px;
+    min-width:44px;min-height:44px;padding:8px 12px;
+    border:1px solid rgba(255,255,255,.35);border-radius:10px;
+    background:rgba(255,255,255,.1);color:#FFFFFF;font:inherit;font-size:14px;font-weight:700;
+    cursor:pointer;flex:0 0 auto;
+  }
+  .db-sidebar-close:hover,.db-sidebar-close:focus{background:rgba(255,255,255,.2);color:#fff;outline:none;}
+  body:not(.layout-top-nav) .sidebar .nav-sidebar .nav-link,
+  body:not(.layout-top-nav) .sidebar .nav-sidebar .nav-header{white-space:normal;}
+  /* backdrop gelap dari AdminLTE dipakai; pastikan di bawah sidebar */
+  #sidebar-overlay{z-index:1040 !important;background:rgba(0,0,0,.45) !important;}
+}
+
+@media (min-width: 992px){
+  .db-sidebar-close{display:none !important;}
+}

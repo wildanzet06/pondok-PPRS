@@ -56,16 +56,21 @@
 <!-- Main Sidebar Container -->
 <aside class="main-sidebar sidebar-light-teal my-shadow">
     <!-- Brand Logo -->
-    <a href="<?= base_url(); ?>" class="brand-link bg-white">
-        <?php
-        $logo_app = (isset($setting) && !empty($setting->logo_kiri))
-            ? base_url() . $setting->logo_kiri
-            : base_url() . 'assets/img/favicon.png';
-        $nama_app = isset($setting) && !empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'CBT';
-        ?>
-        <img src="<?= $logo_app ?>" alt="App Logo" class="brand-image" style="opacity: .8">
-        <span class="brand-text font-weight-light"><?= $nama_app ?></span>
-    </a>
+    <div class="brand-link bg-white db-brand-row">
+        <a href="<?= base_url(); ?>" class="db-brand-home" aria-label="Beranda">
+            <?php
+            $logo_app = (isset($setting) && !empty($setting->logo_kiri))
+                ? base_url() . $setting->logo_kiri
+                : base_url() . 'assets/img/favicon.png';
+            $nama_app = isset($setting) && !empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'CBT';
+            ?>
+            <img src="<?= $logo_app ?>" alt="App Logo" class="brand-image" style="opacity: .8">
+            <span class="brand-text font-weight-light"><?= $nama_app ?></span>
+        </a>
+        <button type="button" class="db-sidebar-close d-lg-none" id="db-sidebar-close" aria-label="Tutup menu" title="Tutup menu">
+            <i class="fas fa-times" aria-hidden="true"></i><span class="db-sidebar-close-text">Tutup</span>
+        </button>
+    </div>
 
     <!-- Sidebar -->
     <div class="sidebar">
@@ -337,6 +342,36 @@
         var treeMenu = document.getElementById('tree-menus');
         if (treeMenu) {
             treeMenu.innerHTML = htmlMenu;
+        }
+
+        // PRD Menu Atas (mobile): tombol Tutup + Esc menutup menu.
+        function closeMobileSidebar() {
+            if (window.innerWidth > 991.98) return;
+            document.body.classList.remove('sidebar-open');
+            document.body.classList.add('sidebar-closed', 'sidebar-collapse');
+            var ov = document.getElementById('sidebar-overlay');
+            if (ov) ov.remove();
+        }
+        var closeBtn = document.getElementById('db-sidebar-close');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                closeMobileSidebar();
+            });
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' || e.key === 'Esc') closeMobileSidebar();
+        });
+        // Klik link menu di mobile: biarkan navigasi, tapi pastikan menu tertutup saat kembali.
+        if (treeMenu) {
+            treeMenu.addEventListener('click', function (e) {
+                var a = e.target && e.target.closest ? e.target.closest('a.nav-link') : null;
+                if (!a) return;
+                var href = a.getAttribute('href') || '';
+                if (href && href !== '#' && window.innerWidth <= 991.98) {
+                    closeMobileSidebar();
+                }
+            });
         }
     } catch (err) {
         console.error('Sidebar menu error:', err);
