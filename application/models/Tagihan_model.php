@@ -137,14 +137,17 @@ class Tagihan_model extends CI_Model {
     // Ubah diskon satu tagihan secara manual (0 s/d nominal tagihan)
     public function ubah_diskon($tagihan_id, $diskon) {
         $t = $this->db->get_where('cbt_tagihan', array('id' => (int) $tagihan_id))->row();
-        if (!$t) return false;
-        $terbayar = (float) $this->db->select('COALESCE(SUM(jumlah_bayar),0) AS total', false)->where('tagihan_id', (int) $tagihan_id)->where('status_pembayaran', 'success')->get('cbt_pembayaran_spp')->row()->total;
-        if ($terbayar > 0) return false;
+        if (!$t) return 'not_found';
+        $ada_bayar = (float) $this->db->select('COALESCE(SUM(jumlah_bayar),0) AS total', false)
+            ->where('tagihan_id', (int) $tagihan_id)
+            ->where_in('status_pembayaran', array('success', 'pending'))
+            ->get('cbt_pembayaran_spp')->row()->total;
+        if ($ada_bayar > 0) return 'has_payment';
 
         $diskon = max(0, min((int) $diskon, (int) $t->nominal));
         $this->db->where('id', (int) $tagihan_id);
         $this->db->update('cbt_tagihan', array('diskon' => $diskon));
-        return true;
+        return 'ok';
     }
 
     // =====================================================================
