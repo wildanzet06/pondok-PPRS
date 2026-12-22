@@ -107,8 +107,11 @@ class Tagihan extends CI_Controller {
         $this->_harus_post();
 
         $diskon = (int) preg_replace('/\D/', '', (string) $this->input->post('diskon'));
-        if ($this->Tagihan_model->ubah_diskon($id, $diskon)) {
+        $hasil_diskon = $this->Tagihan_model->ubah_diskon($id, $diskon);
+        if ($hasil_diskon === 'ok') {
             $this->session->set_flashdata('success', 'Diskon tagihan diperbarui.');
+        } elseif ($hasil_diskon === 'has_payment') {
+            $this->session->set_flashdata('error', 'Diskon tidak dapat diubah karena tagihan sudah memiliki pembayaran atau sedang menunggu verifikasi.');
         } else {
             $this->session->set_flashdata('error', 'Tagihan tidak ditemukan.');
         }
@@ -499,14 +502,22 @@ class Tagihan extends CI_Controller {
 
         $hasil = $this->Tagihan_model->buat_massal($jenis, $bulan, $tahun, $nominal, $tempo, mb_substr($ket, 0, 255), $ids);
 
-        $pesan = 'Selesai: ' . $hasil['dibuat'] . ' tagihan dibuat';
-        if ($hasil['keringanan'] > 0) {
-            $pesan .= ' (' . $hasil['keringanan'] . ' berkeringanan, ' . $hasil['gratis'] . ' gratis)';
+        if (!empty($hasil['error'])) {
+            $this->session->set_flashdata('error', $hasil['error']);
+        } else {
+            $pesan = 'Selesai: ' . $hasil['dibuat'] . ' tagihan dibuat';
+            if ($hasil['keringanan'] > 0) {
+                $pesan .= ' (' . $hasil['keringanan'] . ' berkeringanan, ' . $hasil['gratis'] . ' gratis)';
+            }
+            $pesan .= ', ' . $hasil['dilewati'] . ' dilewati karena sudah ada.';
+            $this->session->set_flashdata('success', $pesan);
         }
-        $pesan .= ', ' . $hasil['dilewati'] . ' dilewati karena sudah ada.';
-        $this->session->set_flashdata('success', $pesan);
 
         $qs = array('jenis_id' => $jenis->id);
+        $unit_redirect = $unit_id > 0 ? $unit_id : (isset($jenis->unit_id) ? (int) $jenis->unit_id : 0);
+        if ($unit_redirect > 0) {
+            $qs['unit_id'] = $unit_redirect;
+        }
         if ($jenis->tipe == 'bulanan') {
             $qs['bulan'] = $bulan;
             $qs['tahun'] = $tahun;
