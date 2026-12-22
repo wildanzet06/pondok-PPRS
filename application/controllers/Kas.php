@@ -51,6 +51,38 @@ class Kas extends CI_Controller {
         }
     }
 
+    private function _parse_nominal($raw) {
+        $s = trim((string) $raw);
+        if ($s === '') {
+            return 0.0;
+        }
+        $s = preg_replace('/[^\d.,]/', '', $s);
+        $has_dot   = strpos($s, '.') !== false;
+        $has_comma = strpos($s, ',') !== false;
+
+        if ($has_dot && $has_comma) {
+            if (strrpos($s, ',') > strrpos($s, '.')) {
+                $s = str_replace('.', '', $s);
+                $s = str_replace(',', '.', $s);
+            } else {
+                $s = str_replace(',', '', $s);
+            }
+        } elseif ($has_dot) {
+            $parts = explode('.', $s);
+            if (count($parts) > 2 || (count($parts) === 2 && strlen($parts[1]) === 3)) {
+                $s = str_replace('.', '', $s);
+            }
+        } elseif ($has_comma) {
+            $parts = explode(',', $s);
+            if (count($parts) > 2 || (count($parts) === 2 && strlen($parts[1]) === 3)) {
+                $s = str_replace(',', '', $s);
+            } else {
+                $s = str_replace(',', '.', $s);
+            }
+        }
+        return (float) $s;
+    }
+
     private function _tanggal_valid($t) {
         $d = DateTime::createFromFormat('Y-m-d', (string) $t);
         return $d && $d->format('Y-m-d') === $t;
@@ -98,7 +130,7 @@ class Kas extends CI_Controller {
         $jenis   = $this->input->post('jenis') === 'masuk' ? 'masuk' : 'keluar';
         $kategori = trim((string) $this->input->post('kategori', true));
         $keterangan = trim((string) $this->input->post('keterangan', true));
-        $nominal = (float) str_replace(array('.', ','), '', (string) $this->input->post('nominal'));
+        $nominal = $this->_parse_nominal($this->input->post('nominal'));
 
         if (!$this->_tanggal_valid($tanggal)) {
             $this->session->set_flashdata('error', 'Tanggal tidak valid.');
@@ -160,6 +192,12 @@ class Kas extends CI_Controller {
 
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="kas-' . $tahun . '-' . sprintf('%02d', $bulan) . '.csv"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        echo "\xEF\xBB\xBF";
+        echo "sep=;\r\n";
+
         $out = fopen('php://output', 'w');
         // Cegah CSV formula injection: sel yang diawali = + - @ diberi awalan '
         $aman = function ($v) {
@@ -167,7 +205,7 @@ class Kas extends CI_Controller {
             return ($v !== '' && strpos('=+-@', $v[0]) !== false) ? "'" . $v : $v;
         };
 
-        fputcsv($out, array('Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Nominal', 'Dicatat oleh', 'Username'));
+        fputcsv($out, array('Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Nominal', 'Dicatat oleh', 'Username'), ';');
         foreach ($rows as $r) {
             $nama = nama_penginput(
                 $r->dibuat_oleh,
@@ -178,8 +216,9 @@ class Kas extends CI_Controller {
                 $aman($r->jenis), $aman($r->kategori), $aman($r->keterangan),
                 number_format((float) $r->nominal, 2, '.', ''),
                 $aman($nama), $aman($r->dibuat_oleh)
-            ));
+            ), ';');
         }
         fclose($out);
+        exit;
     }
 }
