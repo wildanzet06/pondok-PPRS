@@ -43,6 +43,9 @@ class Statistik extends CI_Controller {
 
         $tp  = $this->dashboard->getTahunActive();
         $smt = $this->dashboard->getSemesterActive();
+        if (!$tp || !$smt) {
+            show_error('Tahun pelajaran dan semester aktif belum diset oleh admin.', 400);
+        }
 
         $data = $this->_data('Statistik Keuangan & Kehadiran');
         $data['tahun'] = $tahun;
@@ -62,12 +65,13 @@ class Statistik extends CI_Controller {
         $data['spp_bulanan'] = array_values($spp);
         $data['spp_total']   = array_sum($spp);
 
-        // 2. Tunggakan per kelas (sisa tagihan)
+        // 2. Tunggakan per kelas (sisa tagihan, tidak termasuk jenis seikhlasnya)
         $data['kelas_label'] = array();
         $data['kelas_sisa']  = array();
         $rows = $this->db->query(
-            "SELECT mk.nama_kelas, COALESCE(SUM(GREATEST(t.nominal + t.diskon - COALESCE(paid.total,0), 0)),0) AS sisa
+            "SELECT mk.nama_kelas, COALESCE(SUM(GREATEST(t.nominal - t.diskon - COALESCE(paid.total,0), 0)),0) AS sisa
                FROM cbt_tagihan t
+               JOIN cbt_jenis_tagihan j ON j.id = t.jenis_id AND j.seikhlasnya = 0
                JOIN kelas_siswa ks ON ks.id_siswa = t.siswa_id AND ks.id_tp = ? AND ks.id_smt = ?
                JOIN master_kelas mk ON mk.id_kelas = ks.id_kelas
                LEFT JOIN (SELECT tagihan_id, SUM(jumlah_bayar) AS total
