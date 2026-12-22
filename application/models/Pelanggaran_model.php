@@ -356,11 +356,17 @@ class Pelanggaran_model extends CI_Model {
     }
 
     public function simpan_setting_sp($sp1, $sp2, $sp3) {
+        $sp1 = max(1, (int) $sp1);
+        $sp2 = max(1, (int) $sp2);
+        $sp3 = max(1, (int) $sp3);
+        if (!($sp1 < $sp2 && $sp2 < $sp3)) {
+            return false;
+        }
         $this->pastikan_setting_poin();
         $data = array(
-            'sp1' => max(1, (int) $sp1),
-            'sp2' => max(1, (int) $sp2),
-            'sp3' => max(1, (int) $sp3)
+            'sp1' => $sp1,
+            'sp2' => $sp2,
+            'sp3' => $sp3
         );
         $row = $this->db->get('cbt_setting_poin')->row();
         if ($row) {
