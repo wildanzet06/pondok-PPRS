@@ -115,7 +115,7 @@ class Presensi extends CI_Controller {
         $unit     = $this->_unit();
         $kelas_id = (int) $this->input->get('kelas');
         $tanggal  = (string) $this->input->get('tanggal');
-        $tanpa_jam = ($unit === 'tpq');
+        $tanpa_jam = in_array($unit, array('madin', 'tpq'), true);
         $jam      = $tanpa_jam ? 1 : (int) $this->input->get('jam');
         if (!$this->_tanggal_valid($tanggal)) $tanggal = date('Y-m-d');
 
@@ -125,7 +125,7 @@ class Presensi extends CI_Controller {
         $kelas_valid = false;
         if ($kelas_id && $this->Presensi_model->kelas_valid($kelas_id, $tp->id_tp, $smt->id_smt, $unit)) {
             $kelas_valid = true;
-            $maks_jam    = $this->Presensi_model->jam_maks($kelas_id, $tp->id_tp, $smt->id_smt, self::MAKS_JAM);
+            $maks_jam    = $tanpa_jam ? 1 : $this->Presensi_model->jam_maks($kelas_id, $tp->id_tp, $smt->id_smt, self::MAKS_JAM);
         }
         if ($jam < 1 || $jam > $maks_jam) $jam = $maks_jam;
 
@@ -171,7 +171,7 @@ class Presensi extends CI_Controller {
         $unit     = $this->_unit('post');
         $kelas_id = (int) $this->input->post('kelas');
         $tanggal  = (string) $this->input->post('tanggal');
-        $tanpa_jam = ($unit === 'tpq');
+        $tanpa_jam = in_array($unit, array('madin', 'tpq'), true);
         $jam      = $tanpa_jam ? 1 : (int) $this->input->post('jam');
         $mapel_id = (int) $this->input->post('mapel_id');
         $mapel_tx = trim((string) $this->input->post('mapel_nama'));
@@ -272,7 +272,7 @@ class Presensi extends CI_Controller {
             redirect($this->_url('presensi', array(
                 'unit' => $unit, 'kelas' => $sesi->id_kelas,
                 'tanggal' => $sesi->tanggal,
-                'jam' => $unit_sesi === 'tpq' ? null : $sesi->jam_ke
+                'jam' => in_array($unit_sesi, array('madin', 'tpq'), true) ? null : $sesi->jam_ke
             )));
             return;
         }

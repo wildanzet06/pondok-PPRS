@@ -310,9 +310,9 @@ class Presensi_model extends CI_Model {
         $fallback = max(1, (int) $fallback);
         $id_kelas = (int) $id_kelas;
 
-        // TPQ tidak memakai jam pelajaran: satu presensi per hari.
+        // Madin/TPQ tidak memakai jam pelajaran: satu presensi per hari.
         $virtual = $this->kelas_virtual($id_kelas);
-        if ($virtual && $virtual->unit_key === 'tpq') {
+        if ($virtual && in_array($virtual->unit_key, array('madin', 'tpq'), true)) {
             return 1;
         }
         if ($id_kelas < 1) return $fallback;

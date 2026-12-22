@@ -1,6 +1,6 @@
 <?php
 $warna = array('H' => 'success', 'I' => 'info', 'S' => 'warning', 'A' => 'danger');
-$tanpa_jam = ($unit === 'tpq');
+$tanpa_jam = in_array($unit, array('madin', 'tpq'), true);
 $kolom = $tanpa_jam ? 5 : 6;
 ?>
 <div class="content-wrapper">
