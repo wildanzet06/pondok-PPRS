@@ -205,7 +205,9 @@ if ($__embed || $__dari_hasil) {
                 color: #fff;
             }
         </style>
+
     <?php endif; ?>
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/dashboard-baru.css?v=<?= file_exists(FCPATH.'assets/app/css/dashboard-baru.css') ? filemtime(FCPATH.'assets/app/css/dashboard-baru.css') : APP_VERSION ?>">
     <?php if ($__embed): ?>
         <style>
             /* Mode embed: tanpa navbar/sidebar, konten memakai lebar penuh. */

@@ -107,7 +107,9 @@ class Akses_hook {
      */
     private $khusus_admin_method = array(
         // Arsip rapor: guru hanya boleh melihat; mengubah/memulihkan nilai = admin
-        'bukurapor' => array('backupnilai', 'restorenilai', 'editnilairapor')
+        'bukurapor' => array('backupnilai', 'restorenilai', 'editnilairapor'),
+        // Hapus log aktivitas dashboard: aksi admin saja
+        'dashboard' => array('hapuslog')
     );
 
     /**

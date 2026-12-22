@@ -1,44 +1,42 @@
 <?php $tampilkanTersembunyi = $this->session->userdata('tampilkan_fitur_tersembunyi') === '1'; ?>
 <!-- Content Wrapper. Contains page content -->
-<div class="content-wrapper bg-white dashboard-page">
-    <section class="content-header p-0 d-flex align-items-end dashboard-hero"
-             style="height: 400px; background: url('<?= base_url('assets/img/wall2.png') ?>')">
-        <div class="container-fluid pl-0 pr-0 pb-0 pt-4" style="background-color: rgba(255,255,255,0.7)">
-            <div class="row m-0">
-                <?php
-                $infoTampil = $info_box;
-                if (!$tampilkanTersembunyi) {
-                    $infoTampil = array_values(array_filter($info_box, function ($info) {
-                        $url = isset($info->url) ? $info->url : '';
-                        return !in_array($url, array('datamapel', 'dataekstra'), true);
-                    }));
-                }
-                ?>
-                <?php foreach ($infoTampil as $info) : ?>
-                    <div class="col-6 col-sm-4 col-xl-2">
-                        <div class="shadow small-box bg-<?= $info->box ?>">
-                            <div class="inner">
-                                <h5 class="mb-0"><b><?= $info->total; ?></b></h5>
-                                <span><?= $info->title; ?></span>
-                            </div>
-                            <div class="icon">
-                                <i class="fa fa-<?= $info->icon ?>" style="top: 5px"></i>
-                            </div>
-                            <a href="<?= base_url() . $info->url ?>" class="small-box-footer">
-                                Detail <i class="fa fa-arrow-circle-right"></i>
-                            </a>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
+<div class="content-wrapper dashboard-page">
+    <?php
+    $nama = !empty($profile->nama_lengkap) ? $profile->nama_lengkap : 'Admin';
+    $tugas = [
+        ['presensi', 'Isi presensi', 'Catat kehadiran kelas', 'fa-clipboard-check', 'biru'],
+        ['pembayaran', 'Catat pembayaran', 'SPP dan biaya lainnya', 'fa-receipt', 'hijau'],
+        ['datasiswa/add', 'Tambah siswa', 'Daftarkan siswa baru', 'fa-user-plus', 'ungu'],
+        ['pelanggaran', 'Catat pelanggaran', 'Tambah poin siswa', 'fa-exclamation-triangle', 'oranye'],
+    ];
+    $smtAktif = isset($smt_active) && !empty($smt_active->smt) ? $smt_active->smt : (isset($smt_active->nama_smt) ? $smt_active->nama_smt : '-');
+    $tpAktif = isset($tp_active) && !empty($tp_active->tahun) ? $tp_active->tahun : '-';
+    ?>
+    <section class="content-header db-sapa">
+        <div class="container-fluid">
+            <h1 class="db-sapa-title"><span id="db-waktu">Selamat datang</span>, <?= html_escape($nama) ?></h1>
+            <p class="db-sapa-sub"><span id="db-tanggal"></span><span class="db-sapa-dot" aria-hidden="true"> · </span>Tahun ajaran <?= html_escape($tpAktif) ?>, semester <?= html_escape($smtAktif) ?></p>
         </div>
     </section>
-    <!-- Main content -->
-    <section class="content mt-4">
+
+    <section class="content db-konten">
         <div class="container-fluid">
-            <div class="row">
-                <div class="col-md-<?= $tampilkanTersembunyi ? '4' : '12' ?>">
-                    <?php if ($tampilkanTersembunyi): ?>
+            <h2 class="db-section-title">Mau melakukan apa hari ini?</h2>
+            <div class="db-tugas" aria-label="Tugas utama">
+                <?php foreach ($tugas as $t) : ?>
+                    <a class="db-kartu db-<?= $t[4] ?>" href="<?= base_url($t[0]) ?>">
+                        <i class="fas <?= $t[3] ?>" aria-hidden="true"></i>
+                        <span class="db-kartu-teks">
+                            <strong><?= $t[1] ?></strong>
+                            <span><?= $t[2] ?></span>
+                        </span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="row db-baris-utama">
+                <div class="col-12<?= $tampilkanTersembunyi ? ' col-lg-4' : '' ?>">
+<?php if ($tampilkanTersembunyi): ?>
                     <div class="card card-primary my-shadow">
                         <div class="card-header">
                             <div class="card-title">
@@ -145,17 +143,18 @@
                         </div>
                     </div>
                     <?php endif; ?>
-                    <div class="card card-success my-shadow">
-                        <div class="card-header">
-                            <div class="card-title">Aktifitas</div>
+                    <div class="card my-shadow db-card-aktivitas">
+                        <div class="card-header db-card-aktivitas-header">
+                            <h2 class="card-title db-card-aktivitas-title">Aktivitas terbaru</h2>
                             <div class="card-tools">
-                                <button type="button" onclick="hapusLogAktivitas()" class="btn btn-sm">
-                                    <i class="fa fa-trash text-white"></i>
+                                <button type="button" onclick="hapusLogAktivitas()" class="btn btn-sm btn-outline-danger db-btn-hapus-riwayat">
+                                    <i class="fa fa-trash" aria-hidden="true"></i> Hapus riwayat
                                 </button>
                             </div>
                         </div>
-                        <div class="card-body">
-                            <div id="log-list">
+                        <div class="card-body db-card-aktivitas-body">
+                            <div id="log-list" aria-live="polite">
+                                <p class="db-log-state">Memuat aktivitas...</p>
                             </div>
                         </div>
                     </div>
@@ -402,6 +401,17 @@
 </div>
 
 <script>
+    (function () {
+        var now = new Date();
+        var jam = now.getHours();
+        var waktu = (jam >= 4 && jam < 11) ? 'pagi'
+            : (jam >= 11 && jam < 15) ? 'siang'
+            : (jam >= 15 && jam < 18) ? 'sore' : 'malam';
+        var elW = document.getElementById('db-waktu');
+        var elT = document.getElementById('db-tanggal');
+        if (elW) elW.textContent = 'Selamat ' + waktu;
+        if (elT && typeof dateToStringDay === 'function') elT.textContent = dateToStringDay(now);
+    })();
     adaJadwalUjian = '<?=count($ada_ujian)?>';
     localStorage.setItem('ada_jadwal_ujian', adaJadwalUjian);
 </script>

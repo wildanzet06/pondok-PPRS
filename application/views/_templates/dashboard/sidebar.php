@@ -146,14 +146,8 @@
                     {
                         'name': 'Keuangan', 'icon': 'fas fa-money-bill-wave', 'cbt': '1',
                         'submenu': [
-                            // Menu harian di paling atas, lalu alur penagihan.
-                            // (Setting Pembayaran berupa tombol di halaman Pembayaran SPP)
+                            // Disederhanakan: 2 menu utama, fitur tagihan diakses dari dalam Pembayaran SPP
                             {'name': 'Pembayaran SPP', 'link': 'pembayaran', 'icon': 'fas fa-receipt'},
-                            {'name': 'Daftar Tagihan', 'link': 'tagihan', 'icon': 'fas fa-file-invoice-dollar'},
-                            // Tunai, Buat Tagihan, dan Jenis Tagihan sengaja tidak ada di sini:
-                            // semuanya sudah jadi tombol di halaman Daftar Tagihan.
-                            {'name': 'Keringanan Siswa', 'link': 'tagihan/keringanan', 'icon': 'fas fa-hand-holding-heart'},
-                            {'name': 'Laporan SPP', 'link': 'pembayaran/laporan', 'icon': 'fas fa-file-alt'},
                             {'name': 'Buku Kas', 'link': 'kas', 'icon': 'fas fa-cash-register'}
                         ]
                     },

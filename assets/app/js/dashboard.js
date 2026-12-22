@@ -587,50 +587,53 @@ function hapusReply(idReply) {
 
 function hapusLogAktivitas() {
     swal.fire({
-        title: "Hapus Log",
-        text: "Semua log aktifitas akan dihapus",
-        icon: "info",
+        title: "Hapus semua riwayat?",
+        text: "Riwayat yang dihapus tidak bisa dikembalikan.",
+        icon: "warning",
         showCancelButton: true,
-        confirmButtonText: "HAPUS"
+        confirmButtonColor: "#dc3545",
+        cancelButtonColor: "#6c757d",
+        confirmButtonText: "Hapus riwayat",
+        cancelButtonText: "Batal"
     }).then(result => {
         if (result.value) {
             $.ajax({
                 url: base_url + "dashboard/hapuslog/",
                 type: "GET",
                 success: function (data) {
-                    console.log("result", data);
                     if (data) {
                         swal.fire({
-                            title: "Sukses",
-                            text: "Semua log dihapus",
+                            title: "Berhasil",
+                            text: "Riwayat sudah dihapus",
                             icon: "success",
-                            showCancelButton: false,
-                        }).then(result => {
-                            if (result.value) {
-                                window.location.reload(true);
-                            }
+                            timer: 1800,
+                            showConfirmButton: false
                         });
+                        if (typeof window.loadDashboardLog === 'function') {
+                            window.loadDashboardLog();
+                        } else {
+                            $('#log-list').html('<p class="db-log-state">Belum ada aktivitas</p>');
+                        }
                     } else {
                         swal.fire({
-                            title: "ERROR",
-                            text: "Gagal menghapus log",
-                            icon: "error",
-                            showCancelButton: false,
+                            title: "Gagal",
+                            text: "Riwayat tidak bisa dihapus",
+                            icon: "error"
                         });
                     }
-                }, error: function (xhr, status, error) {
+                }, error: function (xhr) {
                     console.log("error", xhr.responseText);
                     swal.fire({
-                        title: "ERROR",
-                        text: "Gagal menghapus log",
-                        icon: "error",
-                        showCancelButton: false,
+                        title: "Gagal",
+                        text: "Riwayat tidak bisa dihapus",
+                        icon: "error"
                     });
                 }
             });
         }
     });
 }
+
 
 /*
  * SEMUA
@@ -665,12 +668,16 @@ $(document).ready(function(){
 	];
 
 	function load_log() {
+		$('#log-list').html('<p class="db-log-state">Memuat aktivitas...</p>');
 		$.ajax({
 			url: base_url + "dashboard/getlog/10",
 			method:"GET",
 			success:function(data) {
-				//console.log(data);
-				var ul = '<ul class="products-list product-list-in-card pl-2 pr-2">';
+				if (!data || !data.length) {
+					$('#log-list').html('<p class="db-log-state">Belum ada aktivitas</p>');
+					return;
+				}
+				var ul = '<ul class="products-list product-list-in-card pl-2 pr-2 db-log-list">';
 				$.each(data, function (key, value) {
 					// Akun yang sudah dihapus masih bisa punya log lama: first_name/last_name null.
 					var depan = value.first_name == null ? '' : String(value.first_name);
@@ -683,16 +690,20 @@ $(document).ready(function(){
 					var inisial = nama.charAt(0).toUpperCase() || '?';
 					var clr = colorBg[value.log_type] || 'secondary';
 					var tgl = value.log_time ? formatTanggal(value.log_time) : '';
+					var desk = value.log_desc == null ? '' : String(value.log_desc);
+					if (String(value.log_type) === '1' && desk.toLowerCase() === 'login') {
+						desk = 'masuk ke sistem';
+					}
 					ul += '  <li class="item">' +
-						'    <div class="media" style="line-height: 1">' +
-						'      <button class="btn btn-circle-sm btn-'+clr+' media-left">' +
+						'    <div class="media" style="line-height: 1.3">' +
+						'      <button type="button" class="btn btn-circle-sm btn-'+clr+' media-left" tabindex="-1" aria-hidden="true">' +
 						 esc(inisial) +
 						'      </button>' +
 						'      <div class="media-body ml-2">' +
-						'        <span class="float-right text-xs text-muted">'+tgl+'</span>' +
-						'        <span>'+esc(nama)+'</span>' +
+						'        <span class="float-right text-xs text-muted">'+esc(tgl)+'</span>' +
+						'        <span class="db-log-nama">'+esc(nama)+'</span>' +
 						'        <br />' +
-						'        <span class="text-'+clr+' text-sm">'+esc(value.log_desc)+'</span class="product-description">' +
+						'        <span class="text-'+clr+' text-sm">'+esc(desk)+'</span>' +
 						'      </div>' +
 						'    </div>' +
 						'  </li>';
@@ -700,40 +711,17 @@ $(document).ready(function(){
 				});
 				ul += '</ul>';
 				$('#log-list').html(ul);
+			},
+			error: function () {
+				$('#log-list').html('<p class="db-log-state db-log-state-error">Aktivitas gagal dimuat. <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="btn-log-retry">Coba lagi</button></p>');
+				$('#btn-log-retry').on('click', function () { load_log(); });
 			}
 		});
 	}
 
+	window.loadDashboardLog = load_log;
 	load_log();
 	if (window.tampilkanFiturTersembunyi !== false) {
 		getPosts();
 	}
-	/*
-	$("select").closest("form").on("reset",function(ev){
-		var targetJQForm = $(ev.target);
-		setTimeout((function(){
-			$(this).find("select").trigger("change");
-		}).bind(targetJQForm),0);
-	});
-
-	$('form').on('reset', function(){
-		var inputs = $('form select, form input, form textarea');
-		$(this).find('.help-block').text('');
-		inputs.closest('.form-group').removeClass('has-error has-success');
-	});
-
-	$('.select2').select2();
-
-	/*
-	setInterval(function() {
-		var date = new Date();
-		var h = date.getHours(), m = date.getMinutes(), s = date.getSeconds();
-		h = ("0" + h).slice(-2);
-		m = ("0" + m).slice(-2);
-		s = ("0" + s).slice(-2);
-
-		var time = h + ":" + m + ":" + s ;
-		$('.live-clock').html(time);
-	}, 1000);
-	*/
 });

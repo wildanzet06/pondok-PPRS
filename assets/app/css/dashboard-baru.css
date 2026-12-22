@@ -1,0 +1,149 @@
+/* Dashboard admin baru - PRD Roudlotusy Syifa' (2026-12) */
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url('../../fonts/plus-jakarta-sans/PlusJakartaSans-400.ttf') format('truetype')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url('../../fonts/plus-jakarta-sans/PlusJakartaSans-600.ttf') format('truetype')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url('../../fonts/plus-jakarta-sans/PlusJakartaSans-700.ttf') format('truetype')}
+
+:root{
+  --db-sidebar:#0B3D2C;
+  --db-sidebar-active-bg:#FFD54A;
+  --db-sidebar-active-text:#0B3D2C;
+  --db-sidebar-text:#FFFFFF;
+  --db-logout:#FFB4A8;
+  --db-page-bg:#EEF6FF;
+  --db-text:#16281F;
+  --db-accent:#F5A300;
+}
+
+/* ===== Sidebar admin (berlaku semua halaman admin) ===== */
+body:not(.layout-top-nav) .main-sidebar,
+body:not(.layout-top-nav) .main-sidebar.sidebar-light-teal{
+  background:var(--db-sidebar) !important;
+}
+body:not(.layout-top-nav) .main-sidebar .brand-link,
+body:not(.layout-top-nav) .main-sidebar .brand-link.bg-white{
+  background:#083321 !important;
+  border-bottom:1px solid rgba(255,255,255,.12) !important;
+  color:var(--db-sidebar-active-bg) !important;
+}
+body:not(.layout-top-nav) .main-sidebar .brand-link .brand-text{
+  color:var(--db-sidebar-active-bg) !important;
+  font-weight:700 !important;
+}
+body:not(.layout-top-nav) .main-sidebar .brand-link .brand-image{
+  opacity:1 !important;
+}
+body:not(.layout-top-nav) .main-sidebar,
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-link,
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-header,
+body:not(.layout-top-nav) .main-sidebar .user-panel .info a,
+body:not(.layout-top-nav) .main-sidebar .user-panel .info span,
+body:not(.layout-top-nav) .main-sidebar .user-panel .info .text-muted{
+  font-family:'Plus Jakarta Sans','Poppins',sans-serif !important;
+}
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-link{color:var(--db-sidebar-text) !important;font-size:15px;font-weight:600;}
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-header{color:rgba(255,255,255,.72) !important;font-size:12px;letter-spacing:.04em;}
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-treeview>.nav-item>.nav-link{color:rgba(255,255,255,.9) !important;font-weight:500;}
+body:not(.layout-top-nav) .main-sidebar .user-panel{border-bottom-color:rgba(255,255,255,.18) !important;}
+body:not(.layout-top-nav) .main-sidebar .user-panel .info a{color:#fff !important;}
+body:not(.layout-top-nav) .main-sidebar .user-panel .info .text-muted{color:rgba(255,255,255,.75) !important;}
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar>.nav-item>.nav-link:hover,
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar>.nav-item>.nav-link:focus,
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-treeview>.nav-item>.nav-link:hover,
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-treeview>.nav-item>.nav-link:focus{
+  background:rgba(255,255,255,.12) !important;
+  color:#fff !important;
+}
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar>.nav-item>.nav-link.active,
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar>.nav-item.menu-open>.nav-link{
+  background:var(--db-sidebar-active-bg) !important;
+  color:var(--db-sidebar-active-text) !important;
+  box-shadow:none !important;
+}
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-treeview>.nav-item>.nav-link.active,
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-treeview>.nav-item>.nav-link.active:hover{
+  background:rgba(255,213,74,.22) !important;
+  color:var(--db-sidebar-active-bg) !important;
+}
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar .nav-link p{display:inline;}
+/* Logout */
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar>.nav-item>a.nav-link[href*="logout"]{color:var(--db-logout) !important;}
+body:not(.layout-top-nav) .main-sidebar .nav-sidebar>.nav-item>a.nav-link[href*="logout"]:hover{background:rgba(255,180,168,.12) !important;color:#FFD2CB !important;}
+/* Toggle on dark sidebar */
+body:not(.layout-top-nav) .main-sidebar .fitur-toggle-slider{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.55);}
+body:not(.layout-top-nav) .main-sidebar .fitur-toggle.aktif .fitur-toggle-slider{background:#FFD54A;border-color:#FFD54A;}
+body:not(.layout-top-nav) .main-sidebar .fitur-toggle.aktif .fitur-toggle-slider::before{background:#0B3D2C;}
+body:not(.layout-top-nav) .main-sidebar .fitur-toggle:focus-visible .fitur-toggle-slider{box-shadow:0 0 0 2px rgba(255,213,74,.55);}
+
+/* ===== Dashboard page ===== */
+.dashboard-page{
+  background:var(--db-page-bg) !important;
+  color:var(--db-text);
+  font-family:'Plus Jakarta Sans','Poppins',sans-serif;
+  min-height:calc(100vh - 57px);
+}
+.dashboard-page .db-konten{padding-top:0;}
+.dashboard-page .db-konten>.container-fluid{padding-left:32px;padding-right:32px;padding-bottom:24px;}
+.db-sapa{padding:28px 0 8px !important;background:transparent !important;}
+.db-sapa>.container-fluid{padding-left:32px;padding-right:32px;}
+.db-sapa-title{font-size:28px;font-weight:700;line-height:1.25;margin:0 0 8px;color:var(--db-text);}
+.db-sapa-sub{font-size:15px;font-weight:400;color:#42584C;margin:0;}
+.db-sapa-dot{margin:0 4px;}
+
+.db-section-title{font-size:24px;font-weight:700;color:var(--db-text);margin:16px 0 18px;line-height:1.25;}
+.db-tugas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:24px;}
+.db-kartu{
+  min-height:170px;padding:24px;border-radius:20px;color:#fff !important;
+  display:flex;flex-direction:column;justify-content:space-between;
+  text-decoration:none !important;box-shadow:0 6px 18px rgba(22,40,31,.10);
+  transition:filter .15s ease,transform .12s ease,box-shadow .15s ease;
+  position:relative;overflow:hidden;
+}
+.db-kartu:hover,.db-kartu:focus{color:#fff !important;filter:brightness(.92);text-decoration:none !important;box-shadow:0 8px 22px rgba(22,40,31,.16);}
+.db-kartu:focus-visible{outline:3px solid #FFD54A;outline-offset:2px;}
+.db-kartu:active{transform:scale(.98);}
+.db-kartu i{font-size:40px;line-height:1;color:rgba(255,255,255,.95);}
+.db-kartu-teks strong{display:block;font-size:22px;font-weight:700;line-height:1.25;margin-bottom:6px;color:#fff;}
+.db-kartu-teks span{display:block;font-size:15px;font-weight:400;line-height:1.45;color:rgba(255,255,255,.95);}
+.db-biru{background:#1D4ED8;}
+.db-hijau{background:#047857;}
+.db-ungu{background:#6D28D9;}
+.db-oranye{background:#C2410C;}
+
+.db-baris-utama{margin-top:4px;}
+
+/* Aktivitas card */
+.db-card-aktivitas{border:0;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(22,40,31,.08) !important;}
+.db-card-aktivitas-header{background:#fff;border-bottom:1px solid #E7EEF5;border-top:4px solid var(--db-accent);padding:16px 20px;align-items:center;}
+.db-card-aktivitas-title{font-size:24px;font-weight:700;color:var(--db-text);margin:0;}
+.db-btn-hapus-riwayat{font-size:14px;font-weight:600;border-radius:10px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;}
+.db-btn-hapus-riwayat i{font-size:13px;}
+.db-card-aktivitas-body{padding:8px 0;}
+.db-log-state{padding:24px 20px;margin:0;color:#5A6A62;font-size:15px;}
+.db-log-state-error{color:#9A3412;}
+.db-log-list{margin:0;}
+.db-log-list .item{padding:12px 20px;border-bottom:1px solid #EEF2F6;background:transparent;}
+.db-log-list .item:last-child{border-bottom:0;}
+.db-log-nama{font-weight:700;color:var(--db-text);font-size:15px;}
+#log-list .products-list .product-description{font-size:14px;}
+
+/* Responsive */
+@media (max-width:1199.98px){
+  .db-tugas{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dashboard-page .db-konten>.container-fluid,.db-sapa>.container-fluid{padding-left:24px;padding-right:24px;}
+}
+@media (max-width:991.98px){
+  .dashboard-page .db-konten>.container-fluid,.db-sapa>.container-fluid{padding-left:20px;padding-right:20px;}
+}
+@media (max-width:575.98px){
+  .db-tugas{grid-template-columns:1fr;gap:14px;}
+  .db-sapa-title{font-size:22px;}
+  .db-section-title{font-size:22px;}
+    .db-kartu{min-height:150px;padding:20px;}
+  .dashboard-page .db-konten>.container-fluid,.db-sapa>.container-fluid{padding-left:16px;padding-right:16px;}
+  .db-card-aktivitas-header{flex-wrap:wrap;gap:10px;}
+  .db-btn-hapus-riwayat{width:100%;justify-content:center;}
+}
+
+/* Small screens: tap targets >=44px */
+.db-kartu, .db-btn-hapus-riwayat, .main-header .nav-link[data-widget="pushmenu"]{min-height:44px;}
+.main-header .nav-link[data-widget="pushmenu"]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;}

@@ -7,12 +7,14 @@
                     <small class="text-muted">Verifikasi pembayaran transfer dan pantau penerimaan SPP</small>
                 </div>
                 <div class="col-12 col-lg-6">
-                    <div class="page-aksi">
+                    <style>
+                        /* Rapatkan tombol aksi khusus halaman Pembayaran SPP */
+                        #aksi-pembayaran { margin: -.15rem; }
+                        #aksi-pembayaran > .btn { margin: .15rem; }
+                    </style>
+                    <div class="page-aksi" id="aksi-pembayaran">
                         <a href="<?= site_url('pembayaran/tunai'); ?>" class="btn btn-success">
                             <i class="fas fa-money-bill-wave"></i> Input Tunai
-                        </a>
-                        <a href="<?= site_url('pembayaran/setting_spp'); ?>" class="btn btn-outline-primary" title="Nominal SPP dan rekening tujuan transfer">
-                            <i class="fas fa-cog"></i> Setting
                         </a>
                         <a href="<?= site_url('pembayaran/laporan'); ?>" class="btn btn-info">
                             <i class="fa fa-file-text"></i> Laporan
@@ -22,6 +24,9 @@
                         </a>
                         <a href="<?= site_url('pembayaran/export_laporan'); ?>" class="btn btn-success">
                             <i class="fa fa-file-excel-o"></i> Ekspor Excel
+                        </a>
+                        <a href="<?= site_url('pembayaran/setting_spp'); ?>" class="btn btn-outline-primary" title="Setting Rekening" aria-label="Setting Rekening">
+                            <i class="fas fa-cog" style="margin-right:0"></i>
                         </a>
                     </div>
                 </div>

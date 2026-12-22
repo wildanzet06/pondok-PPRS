@@ -4,7 +4,7 @@
             <div class="row mb-2 align-items-center">
                 <div class="col-12 col-lg-7 mb-2 mb-lg-0">
                     <h1 class="mb-0"><i class="fas fa-cog text-primary mr-1"></i> Setting Pembayaran SPP</h1>
-                    <small class="text-muted">Nominal SPP, instruksi transfer, dan rekening tujuan pembayaran</small>
+                    <small class="text-muted">Rekening tujuan pembayaran</small>
                 </div>
                 <div class="col-12 col-lg-5">
                     <div class="page-aksi">
@@ -32,52 +32,9 @@
                 </div>
             <?php endif; ?>
 
-            <div class="alert alert-info">
-                <i class="fas fa-info-circle mr-1"></i>
-                <b>SPP TPQ seikhlasnya</b> tidak diatur lewat nominal di atas. Nominal di sini hanya untuk SPP
-                MTs/Madin. Untuk TPQ, buka
-                <a href="<?= site_url('tagihan/jenis'); ?>" class="alert-link"><b>Jenis Tagihan</b></a>
-                → <b>SPP TPQ (Seikhlasnya)</b>: centang pilihan <i>Nominal seikhlasnya</i> dan unit <b>TPQ</b>.
-                Wali santri mengisi sendiri nominalnya (minimal Rp 1.000) saat bayar.
-            </div>
-
             <div class="row">
-                <!-- Nominal & instruksi -->
-                <div class="col-12 col-xl-5">
-                    <div class="card card-outline card-primary">
-                        <div class="card-header">
-                            <h3 class="card-title mb-0">Nominal SPP &amp; Instruksi</h3>
-                        </div>
-                        <?php echo form_open('pembayaran/update_setting_spp'); ?>
-                            <div class="card-body">
-                                <div class="form-group">
-                                    <label>Nominal SPP per bulan (Rp)</label>
-                                    <input type="number" name="nominal_spp" class="form-control"
-                                           value="<?= $setting_spp ? (int) $setting_spp->nominal_spp : 500000; ?>" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Keterangan</label>
-                                    <input type="text" name="keterangan" class="form-control"
-                                           value="<?= $setting_spp ? html_escape($setting_spp->keterangan) : 'SPP Bulanan Default'; ?>">
-                                </div>
-                                <div class="form-group mb-0">
-                                    <label>Instruksi tambahan untuk siswa</label>
-                                    <textarea name="instruksi_transfer" class="form-control" rows="3"
-                                              placeholder="mis. Cantumkan NIS pada berita transfer dan kirim bukti ke bagian keuangan."><?= $setting_spp && isset($setting_spp->instruksi_transfer) ? html_escape($setting_spp->instruksi_transfer) : ''; ?></textarea>
-                                    <small class="form-text text-muted">
-                                        Tampil di halaman pembayaran siswa, di bawah daftar rekening.
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="card-footer">
-                                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Simpan</button>
-                            </div>
-                        <?php echo form_close(); ?>
-                    </div>
-                </div>
-
                 <!-- Rekening tujuan transfer -->
-                <div class="col-12 col-xl-7">
+                <div class="col-12">
                     <div class="card card-outline card-success">
                         <div class="card-header">
                             <h3 class="card-title mb-0">Rekening Tujuan Transfer</h3>
