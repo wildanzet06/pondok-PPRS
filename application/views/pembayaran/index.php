@@ -39,14 +39,14 @@
             <?php if($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
                     <button type="button" class="close" data-dismiss="alert">&times;</button>
-                    <?= $this->session->flashdata('error'); ?>
+                    <?= html_escape($this->session->flashdata('error')); ?>
                 </div>
             <?php endif; ?>
 
             <?php if($this->session->flashdata('success')): ?>
                 <div class="alert alert-success alert-dismissible">
                     <button type="button" class="close" data-dismiss="alert">&times;</button>
-                    <?= $this->session->flashdata('success'); ?>
+                    <?= html_escape($this->session->flashdata('success')); ?>
                 </div>
             <?php endif; ?>
 
@@ -106,9 +106,9 @@
                             <?php $no = 1; foreach($pembayaran as $row): ?>
                             <tr>
                                 <td><?= $no++; ?></td>
-                                <td><?= $row->nis; ?></td>
-                                <td><?= $row->nama; ?></td>
-                                <td><?= $this->Pembayaran_model->get_nama_kelas_siswa($row->siswa_id); ?></td>
+                                <td><?= html_escape($row->nis); ?></td>
+                                <td><?= html_escape($row->nama); ?></td>
+                                <td><?= html_escape($this->Pembayaran_model->get_nama_kelas_siswa($row->siswa_id)); ?></td>
                                 <td><?= html_escape($row->untuk); ?></td>
                                 <td class="text-nowrap">
                                     Rp <?= number_format($row->jumlah_bayar, 0, ',', '.'); ?>
