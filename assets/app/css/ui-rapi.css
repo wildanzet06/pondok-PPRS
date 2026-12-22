@@ -9,6 +9,70 @@
    ============================================================ */
 
 /* ------------------------------------------------------------------
+   A. Penyeragaman tampilan tombol seluruh aplikasi
+   ------------------------------------------------------------------ */
+.btn {
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+.btn i,
+.btn .fas,
+.btn .far,
+.btn .fab {
+    margin-right: .35rem;
+}
+
+.btn.btn-block i,
+.btn-tool i,
+.btn-icon i,
+.btn[data-toggle="tooltip"] i,
+.nav-link i {
+    margin-right: 0;
+}
+
+@media (max-width: 575.98px) {
+    .page-aksi,
+    .content-header .text-right,
+    .content-header .float-right,
+    .content-header .pull-right,
+    .card-header .card-tools,
+    .modal-footer,
+    .card-footer,
+    .box-footer {
+        gap: .5rem;
+    }
+
+    .page-aksi > .btn,
+    .page-aksi > form,
+    .page-aksi > .dropdown,
+    .content-header .text-right > .btn,
+    .content-header .float-right > .btn,
+    .content-header .pull-right > .btn,
+    .card-header .card-tools > .btn,
+    .card-header .card-tools > form,
+    .card-header .card-tools > .dropdown {
+        min-width: 44px;
+    }
+
+    .page-aksi > .btn:not(.btn-tool):not(.btn-icon),
+    .page-aksi > form > .btn:not(.btn-tool):not(.btn-icon),
+    .page-aksi > .dropdown > .btn:not(.btn-tool):not(.btn-icon),
+    .card-header .card-tools > .btn:not(.btn-tool):not(.btn-icon),
+    .card-header .card-tools > form > .btn:not(.btn-tool):not(.btn-icon) {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .table td .btn,
+    .table td form,
+    .table td .dropdown {
+        margin-bottom: .25rem;
+    }
+}
+
+/* ------------------------------------------------------------------
    1. Baris tombol aksi (dipakai dengan class .page-aksi)
    ------------------------------------------------------------------ */
 .page-aksi {
