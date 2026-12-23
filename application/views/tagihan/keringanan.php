@@ -12,7 +12,7 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                 </div>
                 <div class="col-12 col-lg-4">
                     <div class="page-aksi">
-                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-default">
+                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-sekunder">
                             <i class="fas fa-arrow-left"></i> Daftar Tagihan
                         </a>
                     </div>
@@ -26,13 +26,13 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
 
             <?php if ($this->session->flashdata('success')): ?>
                 <div class="alert alert-success alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= $this->session->flashdata('success'); ?>
                 </div>
             <?php endif; ?>
             <?php if ($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= $this->session->flashdata('error'); ?>
                 </div>
             <?php endif; ?>
@@ -103,11 +103,9 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                                 <label class="form-check-label" for="aktif">Aktif</label>
                             </div>
                         </div>
-                        <div class="card-footer">
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
-                            <?php if ($e): ?>
-                                <a href="<?= site_url('tagihan/keringanan'); ?>" class="btn btn-default">Batal</a>
-                            <?php endif; ?>
+                        <div class="card-footer bar-simpan form-aksi">
+                            <a href="<?= site_url('tagihan/keringanan'); ?>" class="btn btn-sekunder">Batal</a>
+                            <button type="submit" class="btn btn-utama"><i class="fas fa-save"></i> Simpan</button>
                         </div>
                         <?= form_close(); ?>
                     </div>
@@ -126,7 +124,7 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                 <div class="col-md-8">
                     <div class="card">
                         <div class="card-body table-responsive">
-                            <table class="table table-bordered table-striped">
+                            <table class="table table-bordered table-striped tabel-kartu-hp">
                                 <thead>
                                     <tr>
                                         <th>Siswa</th>
@@ -174,13 +172,31 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                                                 <?php endif; ?>
                                             </td>
                                             <td><?= $k->aktif ? '<span class="badge badge-success">Aktif</span>' : '<span class="badge badge-light">Nonaktif</span>'; ?></td>
-                                            <td>
-                                                <a href="<?= site_url('tagihan/keringanan?edit=' . (int) $k->id); ?>" class="btn btn-warning btn-xs">
-                                                    <i class="fas fa-edit"></i>
+                                            <td class="aksi">
+                                                <div class="aksi-baris">
+                                                <a href="<?= site_url('tagihan/keringanan?edit=' . (int) $k->id); ?>"
+                                                   class="btn btn-xs btn-sekunder"
+                                                   title="Edit keringanan" aria-label="Edit keringanan">
+                                                    <i class="fas fa-edit"></i> Edit
                                                 </a>
-                                                <?= form_open('tagihan/keringanan_hapus/' . (int) $k->id, array('class' => 'd-inline', 'onsubmit' => "return confirm('Hapus keringanan ini?')")); ?>
-                                                    <button type="submit" class="btn btn-danger btn-xs"><i class="fas fa-trash"></i></button>
+                                                <?php
+                                                $judul_hapus = 'Hapus keringanan ' . $k->nama . '?';
+                                                $teks_hapus = 'Keringanan ' . $k->nama . ' untuk '
+                                                    . ($k->jenis_id ? $k->jenis_nama : 'semua jenis tagihan')
+                                                    . ' akan dihapus.';
+                                                ?>
+                                                <?= form_open('tagihan/keringanan_hapus/' . (int) $k->id, array(
+                                                    'class' => 'd-inline',
+                                                    'data-konfirmasi' => html_escape($judul_hapus),
+                                                    'data-konfirmasi-teks' => html_escape($teks_hapus),
+                                                    'data-konfirmasi-label' => 'Hapus',
+                                                    'data-konfirmasi-batal' => 'Batal'
+                                                )); ?>
+                                                    <button type="submit" class="btn btn-xs btn-bahaya" title="Hapus keringanan <?= html_escape($k->nama); ?>" aria-label="Hapus keringanan <?= html_escape($k->nama); ?>">
+                                                        <i class="fas fa-trash"></i> Hapus
+                                                    </button>
                                                 <?= form_close(); ?>
+                                                </div>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

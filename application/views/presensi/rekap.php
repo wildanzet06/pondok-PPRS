@@ -14,16 +14,16 @@ $unit_label = array('mts' => 'MTs', 'madin' => 'Madin', 'tpq' => 'TPQ');
 <div class="content-wrapper">
     <section class="content-header">
         <div class="container-fluid">
-            <div class="row mb-2">
+            <div class="row mb-2 align-items-center">
                 <div class="col-sm-7">
                     <h1><i class="fas fa-chart-bar text-primary"></i> Rekap Presensi</h1>
                 </div>
                 <div class="col-sm-5 text-right">
                     <?php if ($kelas_id && !empty($rekap)): ?>
                         <a href="<?= site_url('presensi/export_rekap?' . http_build_query(array('unit' => $unit, 'kelas' => $kelas_id, 'bulan' => $bulan, 'tahun' => $tahun))); ?>"
-                           class="btn btn-success btn-sm"><i class="fas fa-file-excel"></i> Ekspor Excel</a>
+                           class="btn btn-utama"><i class="fas fa-file-excel"></i> Ekspor Excel</a>
                     <?php endif; ?>
-                    <a href="<?= site_url('presensi?' . http_build_query(array('unit' => $unit))); ?>" class="btn btn-secondary btn-sm">
+                    <a href="<?= site_url('presensi?' . http_build_query(array('unit' => $unit))); ?>" class="btn btn-sekunder">
                         <i class="fas fa-arrow-left"></i> Isi Presensi
                     </a>
                 </div>

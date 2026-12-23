@@ -7,11 +7,11 @@
                 </div>
                 <div class="col-12 col-lg-6">
                     <div class="page-aksi">
-                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-default">
+                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-sekunder">
                             <i class="fa fa-arrow-left"></i> Kembali
                         </a>
-                        <a href="<?= site_url('pembayaran/cetak_kwitansi/'.$pembayaran->id); ?>" class="btn btn-primary" target="_blank">
-                            <i class="fa fa-print"></i> Cetak
+                        <a href="<?= site_url('pembayaran/cetak_kwitansi/'.$pembayaran->id); ?>" class="btn btn-utama" target="_blank">
+                            <i class="fa fa-print"></i> Cetak Kwitansi
                         </a>
                     </div>
                 </div>

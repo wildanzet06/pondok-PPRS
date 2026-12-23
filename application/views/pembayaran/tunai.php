@@ -8,12 +8,21 @@
                 </div>
                 <div class="col-12 col-lg-5">
                     <div class="page-aksi">
-                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-default">
+                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-sekunder">
                             <i class="fas fa-arrow-left"></i> Kembali
                         </a>
-                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-outline-secondary">
-                            <i class="fas fa-file-invoice-dollar"></i> Daftar Tagihan
-                        </a>
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-sekunder dropdown-toggle"
+                                    id="aksi-tunai-lainnya" data-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false">
+                                Lainnya
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="aksi-tunai-lainnya">
+                                <a href="<?= site_url('tagihan'); ?>" class="dropdown-item">
+                                    <i class="fas fa-file-invoice-dollar"></i>Daftar Tagihan
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -33,13 +42,13 @@
 
             <div class="alert alert-success d-none" id="kotak-sukses">
                 <div id="teks-sukses"></div>
-                <div class="mt-2">
-                    <a href="#" class="btn btn-sm btn-primary" id="btn-cetak">
-                        <i class="fas fa-print"></i> Cetak Kwitansi
-                    </a>
-                    <button type="button" class="btn btn-sm btn-default" id="btn-lagi">
+                <div class="mt-2 form-aksi">
+                    <button type="button" class="btn btn-sekunder" id="btn-lagi">
                         <i class="fas fa-plus"></i> Input Pembayaran Lagi
                     </button>
+                    <a href="#" class="btn btn-utama" id="btn-cetak">
+                        <i class="fas fa-print"></i> Cetak Kwitansi
+                    </a>
                 </div>
             </div>
 
@@ -120,15 +129,13 @@
                         <small class="text-muted">Pilih siswa dan tagihan untuk melihat ringkasan.</small>
                     </div>
                 </div>
-                <div class="card-footer">
-                    <div class="page-aksi">
-                        <button type="button" class="btn btn-success" id="btn-simpan">
-                            <i class="fas fa-save"></i> Simpan
-                        </button>
-                        <button type="button" class="btn btn-primary" id="btn-simpan-cetak">
-                            <i class="fas fa-print"></i> Simpan &amp; Cetak
-                        </button>
-                    </div>
+                <div class="card-footer bar-simpan form-aksi">
+                    <button type="button" class="btn btn-sekunder" id="btn-simpan">
+                        <i class="fas fa-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-utama" id="btn-simpan-cetak">
+                        <i class="fas fa-print"></i> Simpan &amp; Cetak
+                    </button>
                 </div>
             </div>
 
@@ -146,6 +153,7 @@
 
         var siswaAktif = null;
         var tagihanAktif = null;
+        var sedangKirim = false;
 
         function esc(s) {
             return $('<div>').text(s == null ? '' : String(s)).html();
@@ -325,6 +333,7 @@
             $('#f-bulan, #f-tahun').on('change', ringkas);
 
             function kirim(cetak) {
+                if (sedangKirim) { return; }
                 if (!siswaAktif) { galat('Pilih siswa dulu.'); return; }
                 if (!tanpaTagihan() && !tagihanAktif) { galat('Pilih tagihan yang dibayar, atau centang "catat tanpa tagihan".'); return; }
 
@@ -357,46 +366,62 @@
                     : tagihanAktif.label;
                 var konfirmasi = 'Simpan pembayaran ' + rupiah(jumlah) + ' untuk ' + siswaAktif.nama +
                     ' (' + tujuanKonfirmasi + ')? Pembayaran akan langsung tercatat pada tagihan dan laporan SPP.';
-                if (!window.confirm(konfirmasi)) { return; }
-                data[CSRF.name] = CSRF.hash;
 
+                sedangKirim = true;
                 var $btn = cetak ? $('#btn-simpan-cetak') : $('#btn-simpan');
-                $btn.prop('disabled', true);
+                var janji = (typeof window.tombolKonfirmasi === 'function')
+                    ? window.tombolKonfirmasi({
+                        title: 'Simpan pembayaran ' + rupiah(jumlah) + '?',
+                        text: 'Untuk ' + siswaAktif.nama + ' (' + tujuanKonfirmasi + '). Pembayaran akan langsung tercatat pada tagihan dan laporan SPP.',
+                        icon: 'question',
+                        confirmButtonColor: '#047857',
+                        confirmButtonText: cetak ? 'Simpan & Cetak' : 'Simpan',
+                        cancelButtonText: 'Batal'
+                    })
+                    : Promise.resolve(window.confirm(konfirmasi));
 
-                $.ajax({
-                    type: 'POST', url: URL_SIMPAN, data: data, dataType: 'json',
-                    success: function (r) {
-                        $btn.prop('disabled', false);
-                        if (!r || !r.status) {
-                            galat((r && r.msg) ? r.msg : 'Gagal menyimpan pembayaran.');
-                            return;
+                janji.then(function (ya) {
+                    if (!ya) { sedangKirim = false; return; }
+                    data[CSRF.name] = CSRF.hash;
+                    if (typeof window.tombolSibuk === 'function') window.tombolSibuk($btn[0], true);
+
+                    $.ajax({
+                        type: 'POST', url: URL_SIMPAN, data: data, dataType: 'json',
+                        success: function (r) {
+                            if (typeof window.tombolSibuk === 'function') window.tombolSibuk($btn[0], false);
+                            sedangKirim = false;
+                            if (!r || !r.status) {
+                                galat((r && r.msg) ? r.msg : 'Gagal menyimpan pembayaran.');
+                                return;
+                            }
+                            if (r.cetak) {
+                                window.location.href = r.kwitansi;
+                                return;
+                            }
+                            toast(true, r.msg);
+                            $('#teks-sukses').text(r.msg);
+                            $('#btn-cetak').attr('href', r.kwitansi);
+                            $('#kotak-sukses').removeClass('d-none');
+                            // Segarkan daftar tagihan siswa agar sisa terbaru tampil & cegah dobel submit
+                            if (siswaAktif && siswaAktif.id_siswa) {
+                                var sid = siswaAktif.id_siswa;
+                                $.getJSON(URL_TAGIHAN + '/' + sid, function (rt) {
+                                    if (rt && rt.status && siswaAktif && siswaAktif.id_siswa === sid) {
+                                        renderTagihan(rt.tagihan);
+                                    }
+                                });
+                            }
+                            $('#f-catatan').val('');
+                            $('html, body').animate({scrollTop: 0}, 150);
+                        },
+                        error: function (xhr) {
+                            if (typeof window.tombolSibuk === 'function') window.tombolSibuk($btn[0], false);
+                            sedangKirim = false;
+                            var msg = 'Terjadi kesalahan pada server.';
+                            try { msg = JSON.parse(xhr.responseText).msg || msg; } catch (e) {}
+                            galat(msg);
                         }
-                        if (r.cetak) {
-                            window.location.href = r.kwitansi;
-                            return;
-                        }
-                        toast(true, r.msg);
-                        $('#teks-sukses').text(r.msg);
-                        $('#btn-cetak').attr('href', r.kwitansi);
-                        $('#kotak-sukses').removeClass('d-none');
-                        // Segarkan daftar tagihan siswa agar sisa terbaru tampil & cegah dobel submit
-                        if (siswaAktif && siswaAktif.id_siswa) {
-                            var sid = siswaAktif.id_siswa;
-                            $.getJSON(URL_TAGIHAN + '/' + sid, function (rt) {
-                                if (rt && rt.status && siswaAktif && siswaAktif.id_siswa === sid) {
-                                    renderTagihan(rt.tagihan);
-                                }
-                            });
-                        }
-                        $('#f-catatan').val('');
-                        $('html, body').animate({scrollTop: 0}, 150);
-                    },
-                    error: function (xhr) {
-                        $btn.prop('disabled', false);
-                        var msg = 'Terjadi kesalahan pada server.';
-                        try { msg = JSON.parse(xhr.responseText).msg || msg; } catch (e) {}
-                        galat(msg);
-                    }
+                    });
                 });
             }
 

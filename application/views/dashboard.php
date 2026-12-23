@@ -39,27 +39,7 @@
                 <?php endforeach; ?>
             </div>
 
-            <div class="row db-baris-utama">
-                <div class="col-12">
-                    <div class="card my-shadow db-card-aktivitas">
-                        <div class="card-header db-card-aktivitas-header">
-                            <h2 class="card-title db-card-aktivitas-title">Aktivitas terbaru</h2>
-                            <div class="card-tools">
-                                <?php if ($this->ion_auth->is_admin()): ?>
-                                <button type="button" onclick="hapusLogAktivitas()" class="btn btn-sm btn-outline-danger db-btn-hapus-riwayat">
-                                    <i class="fa fa-trash" aria-hidden="true"></i> Hapus riwayat
-                                </button>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                        <div class="card-body db-card-aktivitas-body">
-                            <div id="log-list" aria-live="polite">
-                                <p class="db-log-state">Memuat aktivitas...</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+
             <?php if ($tampilkanTersembunyi): ?>
             <div class="row db-baris-tersembunyi">
                 <div class="col-12 col-lg-4">

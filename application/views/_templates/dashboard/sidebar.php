@@ -239,7 +239,8 @@
                         'submenu': [
                             {'name': 'Administrator', 'link':"useradmin", 'icon': 'fas fa-cog'},
                             {'name': 'Guru', 'link':"userguru", 'icon': 'fas fa-user-tie'},
-                            {'name': 'Siswa', 'link':"usersiswa", 'icon': 'fas fa-users'}
+                            {'name': 'Siswa', 'link':"usersiswa", 'icon': 'fas fa-users'},
+                            {'name': 'Log', 'link':"userlog", 'icon': 'fas fa-history'}
                         ]
                     },
                     {

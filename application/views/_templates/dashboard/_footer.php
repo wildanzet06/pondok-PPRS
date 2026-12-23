@@ -160,6 +160,7 @@
 </script>
 
 <script src="<?= base_url() ?>/assets/app/js/filter-auto.js"></script>
+<script src="<?= base_url() ?>/assets/app/js/tombol.js?v=<?= file_exists(FCPATH.'assets/app/js/tombol.js') ? filemtime(FCPATH.'assets/app/js/tombol.js') : APP_VERSION ?>"></script>
 </body>
 
 </html>

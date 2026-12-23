@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/mystyle.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/button-foundation.css?v=<?= file_exists(FCPATH.'assets/app/css/button-foundation.css') ? filemtime(FCPATH.'assets/app/css/button-foundation.css') : APP_VERSION ?>">
 
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
@@ -23,6 +22,7 @@
     <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
     <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
     <![endif]-->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/tombol.css?v=<?= file_exists(FCPATH.'assets/app/css/tombol.css') ? filemtime(FCPATH.'assets/app/css/tombol.css') : APP_VERSION ?>">
     <script src="<?= base_url() ?>/assets/plugins/jquery/jquery.min.js"></script>
 </head>
 <body class="hold-transition">

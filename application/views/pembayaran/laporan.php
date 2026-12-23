@@ -2,18 +2,20 @@
     <section class="content-header">
         <div class="container-fluid">
             <div class="row mb-2 align-items-center">
-                <div class="col-12 col-lg-6 mb-2 mb-lg-0">
-                    <h1 class="mb-0"><i class="fa fa-file-text text-primary mr-1"></i> Laporan Pembayaran SPP</h1>
-                    <small class="text-muted">Rekap penerimaan dan detail transaksi SPP</small>
-                </div>
-                <div class="col-12 col-lg-6">
-                    <div class="page-aksi">
-                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-default">
-                            <i class="fa fa-arrow-left"></i> Kembali
-                        </a>
-                        <a href="<?= site_url('pembayaran/export_laporan?' . http_build_query(array_filter($filter))); ?>" class="btn btn-success">
-                            <i class="fa fa-file-excel-o"></i> Ekspor Excel
-                        </a>
+                <div class="col-12">
+                    <a href="<?= site_url('pembayaran'); ?>" class="btn btn-tautan btn-sm mb-1">
+                        <i class="fa fa-arrow-left"></i> Kembali
+                    </a>
+                    <div class="d-flex flex-wrap align-items-start justify-content-between">
+                        <div class="mb-2 mb-md-0">
+                            <h1 class="mb-0"><i class="fa fa-file-text text-primary mr-1"></i> Laporan Pembayaran SPP</h1>
+                            <small class="text-muted">Rekap penerimaan dan detail transaksi SPP</small>
+                        </div>
+                        <div class="page-aksi">
+                            <a href="<?= site_url('pembayaran/export_laporan?' . http_build_query(array_filter($filter))); ?>" class="btn btn-sekunder">
+                                <i class="fa fa-file-excel-o"></i> Ekspor Excel
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -74,9 +76,9 @@
                             </div>
                         </div>
                         <div class="mt-3">
-                            <div class="page-aksi">
-                                <noscript><button type="submit" class="btn btn-primary"><i class="fa fa-filter"></i> Tampilkan</button></noscript>
-                                <a href="<?= site_url('pembayaran/laporan'); ?>" class="btn btn-default"><i class="fa fa-refresh"></i> Reset</a>
+                            <div class="form-aksi">
+                                <a href="<?= site_url('pembayaran/laporan'); ?>" class="btn btn-sekunder"><i class="fa fa-refresh"></i> Reset</a>
+                                <button type="submit" class="btn btn-utama"><i class="fa fa-filter"></i> Tampilkan</button>
                             </div>
                         </div>
                     </form>

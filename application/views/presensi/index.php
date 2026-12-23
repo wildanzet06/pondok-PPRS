@@ -42,13 +42,13 @@ $unit_label = array('mts' => 'MTs', 'madin' => 'Madin', 'tpq' => 'TPQ');
 <div class="content-wrapper">
     <section class="content-header">
         <div class="container-fluid">
-            <div class="row mb-2">
+            <div class="row mb-2 align-items-center">
                 <div class="col-sm-7">
                     <h1><i class="fas fa-user-check text-primary"></i> Presensi Kelas</h1>
                 </div>
                 <div class="col-sm-5 text-right">
                     <a href="<?= site_url('presensi/rekap?' . http_build_query(array('unit' => $unit))); ?>"
-                       class="btn btn-secondary btn-sm">
+                       class="btn btn-sekunder">
                         <i class="fas fa-chart-bar"></i> Rekap Presensi
                     </a>
                 </div>
@@ -61,13 +61,13 @@ $unit_label = array('mts' => 'MTs', 'madin' => 'Madin', 'tpq' => 'TPQ');
 
             <?php if ($this->session->flashdata('success')): ?>
                 <div class="alert alert-success alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <i class="fas fa-check-circle mr-1"></i> <?= $this->session->flashdata('success'); ?>
                 </div>
             <?php endif; ?>
             <?php if ($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= $this->session->flashdata('error'); ?>
                 </div>
             <?php endif; ?>

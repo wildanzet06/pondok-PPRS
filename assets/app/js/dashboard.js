@@ -601,7 +601,7 @@ function hapusLogAktivitas() {
                 url: base_url + "dashboard/hapuslog/",
                 type: "GET",
                 success: function (data) {
-                    if (data) {
+                    if (data && data.status) {
                         swal.fire({
                             title: "Berhasil",
                             text: "Riwayat sudah dihapus",
@@ -668,7 +668,9 @@ $(document).ready(function(){
 	];
 
 	function load_log() {
-		$('#log-list').html('<p class="db-log-state">Memuat aktivitas...</p>');
+		var $logList = $('#log-list');
+		if (!$logList.length) return;
+		$logList.html('<p class="db-log-state">Memuat aktivitas...</p>');
 		$.ajax({
 			url: base_url + "dashboard/getlog/10",
 			method:"GET",

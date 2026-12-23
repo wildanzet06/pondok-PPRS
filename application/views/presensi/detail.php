@@ -6,13 +6,13 @@ $kolom = $tanpa_jam ? 5 : 6;
 <div class="content-wrapper">
     <section class="content-header">
         <div class="container-fluid">
-            <div class="row mb-2">
+            <div class="row mb-2 align-items-center">
                 <div class="col-sm-8">
                     <h1><i class="fas fa-user-clock text-primary"></i> Detail Presensi</h1>
                 </div>
                 <div class="col-sm-4 text-right">
                     <a href="<?= site_url('presensi/rekap?' . http_build_query(array('unit' => $unit, 'kelas' => $kelas_id, 'bulan' => $bulan, 'tahun' => $tahun))); ?>"
-                       class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Kembali ke Rekap</a>
+                       class="btn btn-sekunder"><i class="fas fa-arrow-left"></i> Kembali ke Rekap</a>
                 </div>
             </div>
         </div>

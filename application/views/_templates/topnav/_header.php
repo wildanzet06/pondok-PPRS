@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="<?= base_url() ?>assets/dist/css/AdminLTE.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>assets/dist/css/skins/skin-blue.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>assets/dist/css/mystyle.css">
-    <link rel="stylesheet" href="<?= base_url() ?>assets/app/css/button-foundation.css?v=<?= file_exists(FCPATH.'assets/app/css/button-foundation.css') ? filemtime(FCPATH.'assets/app/css/button-foundation.css') : APP_VERSION ?>">
     <link rel="stylesheet" href="<?= base_url() ?>assets/bower_components/pace/pace-theme-flash.css">
 
 
@@ -25,6 +24,7 @@
     <script type="text/javascript">
         var base_url = '<?=base_url()?>';
     </script>
+    <link rel="stylesheet" href="<?= base_url() ?>assets/app/css/tombol.css?v=<?= file_exists(FCPATH.'assets/app/css/tombol.css') ? filemtime(FCPATH.'assets/app/css/tombol.css') : APP_VERSION ?>">
 </head>
 
 <body class="hold-transition skin-blue layout-top-nav">

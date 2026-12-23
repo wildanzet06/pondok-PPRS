@@ -17,12 +17,12 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
         <div class="container-fluid">
             <?php if($this->session->flashdata('success')): ?>
                 <div class="alert alert-success alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= html_escape($this->session->flashdata('success')); ?>
                 </div>
             <?php elseif($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= html_escape($this->session->flashdata('error')); ?>
                 </div>
             <?php endif; ?>
@@ -46,7 +46,7 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                                 <p class="text-center text-muted mb-0">Belum ada tagihan untuk Anda.</p>
                             <?php else: ?>
                                 <div class="table-responsive">
-                                    <table class="table table-sm table-bordered mb-0">
+                                    <table class="table table-sm table-bordered mb-0 tabel-kartu-hp">
                                         <thead>
                                             <tr>
                                                 <th>Tagihan</th>
@@ -113,7 +113,7 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                                                         <span class="badge badge-danger">Belum</span>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td class="text-nowrap">
+                                                <td class="aksi text-nowrap">
                                                     <?php if ($t->status == 'lunas'): ?>
                                                         &nbsp;
                                                     <?php elseif ($seikhlas && $t->pending_manual > 0): ?>
@@ -123,7 +123,7 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                                                     <?php elseif (!$seikhlas && $t->boleh_cicil && (int) $t->maks_cicilan > 0 && (int) $t->jml_cicilan >= (int) $t->maks_cicilan): ?>
                                                         <small class="text-muted">sudah mencapai batas <?= (int) $t->maks_cicilan; ?> kali cicilan</small>
                                                     <?php else: ?>
-                                                        <button type="button" class="btn btn-success btn-sm btn-bayar"
+                                                        <button type="button" class="btn btn-sm btn-sekunder btn-bayar"
                                                                 data-id="<?= (int) $t->id; ?>"
                                                                 data-label="<?= html_escape($label); ?>"
                                                                 data-sisa="<?= (int) $t->sisa; ?>"
@@ -255,8 +255,8 @@ $min_seikhlasnya = isset($min_seikhlasnya) ? (int) $min_seikhlasnya : 1000;
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Lanjutkan</button>
+                <button type="button" class="btn btn-sekunder" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-utama"><i class="fa fa-check"></i> Lanjutkan</button>
             </div>
             <?php echo form_close(); ?>
         </div>
