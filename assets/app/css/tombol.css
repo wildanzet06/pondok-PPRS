@@ -277,6 +277,7 @@ a.btn:focus-visible {
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
+    margin: 0 !important;
 }
 
 .content-header .text-right > *,
@@ -537,6 +538,12 @@ a.btn:focus-visible {
         width: 100%;
         min-height: 48px;
         font-size: 15px;
+    }
+
+    .content-header .row > .text-right,
+    .content-header .row > .float-right,
+    .content-header .row > .pull-right {
+        margin-top: 8px !important;
     }
 
     .card-header .card-tools .btn:not(.btn-icon):not(.btn-tool) {
