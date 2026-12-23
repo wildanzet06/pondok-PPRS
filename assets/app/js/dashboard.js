@@ -601,7 +601,7 @@ function hapusLogAktivitas() {
                 url: base_url + "dashboard/hapuslog/",
                 type: "GET",
                 success: function (data) {
-                    if (data) {
+                    if (data && data.status) {
                         swal.fire({
                             title: "Berhasil",
                             text: "Riwayat sudah dihapus",

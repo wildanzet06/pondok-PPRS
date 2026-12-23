@@ -63,7 +63,6 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/mystyle.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/button-foundation.css?v=<?= file_exists(FCPATH.'assets/app/css/button-foundation.css') ? filemtime(FCPATH.'assets/app/css/button-foundation.css') : APP_VERSION ?>">
     <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/show.toast.css">
     <link rel="stylesheet" type="text/css" href="<?= base_url() ?>/assets/plugins/fields-linker/fieldsLinker.css">
 
@@ -103,6 +102,7 @@
         }
     </style>
     <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/blue-gray-theme.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/tombol.css?v=<?= file_exists(FCPATH.'assets/app/css/tombol.css') ? filemtime(FCPATH.'assets/app/css/tombol.css') : APP_VERSION ?>">
 </head>
 
 <script type="text/javascript">

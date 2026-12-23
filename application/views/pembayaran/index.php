@@ -7,40 +7,34 @@
                     <small class="text-muted">Verifikasi pembayaran transfer dan pantau penerimaan SPP</small>
                 </div>
                 <div class="col-12 col-lg-6">
-                    <style>
-                        /* Rapatkan tombol aksi khusus halaman Pembayaran SPP */
-                        #aksi-pembayaran { margin: -.15rem; }
-                        #aksi-pembayaran > .btn,
-                        #aksi-pembayaran > .dropdown { margin: .15rem; }
-                    </style>
                     <div class="page-aksi" id="aksi-pembayaran">
-                        <a href="<?= site_url('pembayaran/tunai'); ?>" class="btn btn-success">
+                        <a href="<?= site_url('pembayaran/tunai'); ?>" class="btn btn-utama">
                             <i class="fas fa-money-bill-wave"></i> Input Tunai
                         </a>
-                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-outline-primary">
+                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-sekunder">
                             <i class="fas fa-file-invoice-dollar"></i> Tagihan
                         </a>
                         <div class="dropdown">
-                            <button type="button" class="btn btn-outline-secondary dropdown-toggle"
+                            <button type="button" class="btn btn-sekunder dropdown-toggle"
                                     id="aksi-pembayaran-lainnya" data-toggle="dropdown"
                                     aria-haspopup="true" aria-expanded="false">
                                 Lainnya
                             </button>
                             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="aksi-pembayaran-lainnya">
                                 <a href="<?= site_url('pembayaran/laporan'); ?>" class="dropdown-item">
-                                    <i class="fa fa-file-text mr-2"></i>Lihat laporan pembayaran
+                                    <i class="fa fa-file-text"></i>Lihat laporan pembayaran
                                 </a>
                                 <a href="<?= site_url('pembayaran/tunggakan'); ?>" class="dropdown-item">
-                                    <i class="fa fa-exclamation-circle mr-2"></i>Lihat tunggakan
+                                    <i class="fa fa-exclamation-circle"></i>Lihat tunggakan
                                 </a>
                                 <a href="<?= site_url('pembayaran/export_laporan'); ?>" class="dropdown-item">
-                                    <i class="fa fa-file-excel-o mr-2"></i>Ekspor laporan ke Excel
+                                    <i class="fa fa-file-excel-o"></i>Ekspor laporan ke Excel
+                                </a>
+                                <a href="<?= site_url('pembayaran/setting_spp'); ?>" class="dropdown-item">
+                                    <i class="fas fa-cog"></i>Pengaturan rekening
                                 </a>
                             </div>
                         </div>
-                        <a href="<?= site_url('pembayaran/setting_spp'); ?>" class="btn btn-outline-primary" title="Setting Rekening" aria-label="Setting Rekening">
-                            <i class="fas fa-cog" style="margin-right:0"></i>
-                        </a>
                     </div>
                 </div>
             </div>
@@ -51,14 +45,14 @@
         <div class="container-fluid">
             <?php if($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= html_escape($this->session->flashdata('error')); ?>
                 </div>
             <?php endif; ?>
 
             <?php if($this->session->flashdata('success')): ?>
                 <div class="alert alert-success alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= html_escape($this->session->flashdata('success')); ?>
                 </div>
             <?php endif; ?>
@@ -100,7 +94,7 @@
                     <h3 class="card-title mb-0">Daftar Transaksi SPP</h3>
                 </div>
                 <div class="card-body table-responsive">
-                    <table id="tableSPP" class="table table-sm table-bordered table-striped w-100">
+                    <table id="tableSPP" class="table table-sm table-bordered table-striped w-100 tabel-kartu-hp">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -151,39 +145,47 @@
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-nowrap"><?= date('d/m/Y H:i', strtotime($row->tanggal_bayar)); ?></td>
-                                <td class="text-nowrap">
+                                <td class="aksi">
+                                    <div class="aksi-baris">
                                     <?php if($row->status_pembayaran == 'pending' && $row->metode_pembayaran == 'transfer_manual'): ?>
-                                        <?= form_open('pembayaran/verifikasi/'.$row->id, array('class' => 'd-inline', 'onsubmit' => "return confirm('Yakin ingin memverifikasi pembayaran ini?')")); ?>
-                                            <button type="submit" class="btn btn-sm btn-success mb-1">
+                                        <?= form_open('pembayaran/verifikasi/'.$row->id, array(
+                                            'class' => 'd-inline',
+                                            'data-konfirmasi' => html_escape('Verifikasi pembayaran ' . $row->nama . '?'),
+                                            'data-konfirmasi-teks' => 'Status pembayaran akan ditandai lunas.',
+                                            'data-konfirmasi-label' => 'Verifikasi',
+                                            'data-konfirmasi-batal' => 'Batal'
+                                        )); ?>
+                                            <button type="submit" class="btn btn-sm btn-sekunder">
                                                 <i class="fa fa-check"></i> Verifikasi
                                             </button>
                                         <?= form_close(); ?>
-                                        <button type="button" class="btn btn-sm btn-danger mb-1" onclick="tolakPembayaran(<?= (int) $row->id; ?>)">
+                                        <button type="button" class="btn btn-sm btn-bahaya" onclick="tolakPembayaran(<?= (int) $row->id; ?>, <?= html_escape(json_encode($row->nama)); ?>)">
                                             <i class="fa fa-times"></i> Tolak
                                         </button>
                                     <?php endif; ?>
 
                                     <?php if($row->status_pembayaran == 'success'): ?>
                                         <a href="<?= site_url('pembayaran/kwitansi/'.$row->id); ?>"
-                                           class="btn btn-sm btn-info mb-1"
+                                           class="btn btn-sm btn-sekunder"
                                            title="Cetak kwitansi" aria-label="Cetak kwitansi">
-                                            <i class="fa fa-print"></i>
+                                            <i class="fa fa-print"></i> Cetak kwitansi
                                         </a>
                                         <?php if($row->metode_pembayaran == 'tunai'): ?>
-                                            <button type="button" class="btn btn-sm btn-outline-danger mb-1"
-                                                    onclick="batalkanTunai(<?= (int) $row->id; ?>)"
+                                            <button type="button" class="btn btn-sm btn-bahaya"
+                                                    onclick="batalkanTunai(<?= (int) $row->id; ?>, <?= html_escape(json_encode($row->nama)); ?>, this)"
                                                     title="Hapus pembayaran tunai yang salah input"
                                                     aria-label="Batalkan pembayaran tunai">
-                                                <i class="fa fa-undo"></i>
+                                                <i class="fa fa-trash"></i> Hapus
                                             </button>
                                         <?php endif; ?>
                                     <?php endif; ?>
 
                                     <?php if(!empty($row->bukti_transfer)): ?>
-                                        <a href="<?= base_url('uploads/bukti_transfer/'.$row->bukti_transfer); ?>" class="btn btn-sm btn-primary mb-1">
-                                            <i class="fa fa-image"></i> Bukti
+                                        <a href="<?= base_url('uploads/bukti_transfer/'.$row->bukti_transfer); ?>" class="btn btn-sm btn-sekunder">
+                                            <i class="fa fa-image"></i> Lihat bukti transfer
                                         </a>
                                     <?php endif; ?>
+                                    </div>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -217,48 +219,77 @@
 
 <script>
     // Tombol "Tolak": minta alasan lalu kirim lewat form POST
-    function tolakPembayaran(id) {
-        var alasan = prompt('Alasan penolakan (misalnya: bukti transfer tidak sesuai):');
-        if (alasan === null) return; // dibatalkan
-        if (alasan.trim() === '') {
-            alert('Alasan penolakan harus diisi.');
-            return;
-        }
+    function tolakPembayaran(id, nama) {
+        var judul = 'Tolak pembayaran ' + (nama ? nama : '') + '?';
+        var janji = (typeof window.tombolTanya === 'function')
+            ? window.tombolTanya({
+                title: judul,
+                input: 'textarea',
+                inputPlaceholder: 'Alasan penolakan (misalnya: bukti transfer tidak sesuai)',
+                inputValidator: function (v) {
+                    if (!v || !String(v).trim()) return 'Alasan penolakan harus diisi.';
+                },
+                confirmButtonText: 'Tolak',
+                confirmButtonColor: '#B91C1C',
+                cancelButtonText: 'Batal'
+            })
+            : Promise.resolve(prompt(judul + '\nAlasan penolakan (misalnya: bukti transfer tidak sesuai):'));
 
-        var form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '<?= site_url('pembayaran/tolak/'); ?>' + id;
+        janji.then(function (alasan) {
+            if (alasan === null || alasan === undefined) return; // dibatalkan
+            if (String(alasan).trim() === '') {
+                alert('Alasan penolakan harus diisi.');
+                return;
+            }
 
-        var f1 = document.createElement('input');
-        f1.type = 'hidden'; f1.name = 'alasan'; f1.value = alasan.trim();
-        form.appendChild(f1);
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '<?= site_url('pembayaran/tolak/'); ?>' + id;
 
-        var f2 = document.createElement('input');
-        f2.type = 'hidden';
-        f2.name = '<?= $this->security->get_csrf_token_name(); ?>';
-        f2.value = '<?= $this->security->get_csrf_hash(); ?>';
-        form.appendChild(f2);
+            var f1 = document.createElement('input');
+            f1.type = 'hidden'; f1.name = 'alasan'; f1.value = String(alasan).trim();
+            form.appendChild(f1);
 
-        document.body.appendChild(form);
-        form.submit();
+            var f2 = document.createElement('input');
+            f2.type = 'hidden';
+            f2.name = '<?= $this->security->get_csrf_token_name(); ?>';
+            f2.value = '<?= $this->security->get_csrf_hash(); ?>';
+            form.appendChild(f2);
+
+            document.body.appendChild(form);
+            form.submit();
+        });
     }
 
     // Batalkan (hapus) pembayaran tunai yang salah input
-    function batalkanTunai(id) {
-        if (!confirm('Batalkan pembayaran tunai ini? Catatan pembayaran akan dihapus dan status tagihan kembali seperti semula.')) {
-            return;
-        }
-        $.post('<?= site_url('pembayaran/batal_tunai'); ?>', {
-            id: id,
-            '<?= $this->security->get_csrf_token_name(); ?>': '<?= $this->security->get_csrf_hash(); ?>'
-        }, function (r) {
-            if (r && r.status) {
-                window.location.reload();
-            } else {
-                alert((r && r.msg) ? r.msg : 'Gagal membatalkan pembayaran.');
-            }
-        }, 'json').fail(function () {
-            alert('Gagal membatalkan pembayaran.');
+    function batalkanTunai(id, nama, tombol) {
+        var janji = (typeof window.tombolKonfirmasi === 'function')
+            ? window.tombolKonfirmasi({
+                title: 'Batalkan pembayaran tunai ini?',
+                text: 'Pembayaran tunai ' + (nama ? nama : '') + ' akan dihapus dan status tagihan kembali seperti semula.',
+                icon: 'warning',
+                confirmButtonText: 'Batalkan pembayaran',
+                cancelButtonText: 'Kembali'
+            })
+            : Promise.resolve(confirm('Batalkan pembayaran tunai ini? Catatan pembayaran akan dihapus dan status tagihan kembali seperti semula.'));
+
+        janji.then(function (ya) {
+            if (!ya) return;
+            if (typeof window.tombolSibuk === 'function') window.tombolSibuk(tombol, true);
+            $.post('<?= site_url('pembayaran/batal_tunai'); ?>', {
+                id: id,
+                '<?= $this->security->get_csrf_token_name(); ?>': '<?= $this->security->get_csrf_hash(); ?>'
+            }, function (r) {
+                if (r && r.status) {
+                    window.location.reload();
+                } else {
+                    if (typeof window.tombolSibuk === 'function') window.tombolSibuk(tombol, false);
+                    alert((r && r.msg) ? r.msg : 'Gagal membatalkan pembayaran.');
+                }
+            }, 'json').fail(function () {
+                if (typeof window.tombolSibuk === 'function') window.tombolSibuk(tombol, false);
+            });
         });
     }
+
 </script>

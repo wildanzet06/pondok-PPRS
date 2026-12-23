@@ -19,10 +19,10 @@ $daftar_bulan = $this->Pembayaran_model->daftar_bulan;
                 <div class="col-12 col-lg-5">
                     <div class="page-aksi">
                         <a href="<?= site_url('pembayaran/export_tagihan?status=tunggakan&tahun=' . (int) $tahun); ?>"
-                           class="btn btn-success">
+                           class="btn btn-utama">
                             <i class="fas fa-file-excel"></i> Ekspor Excel
                         </a>
-                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-default">
+                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-sekunder">
                             <i class="fas fa-arrow-left"></i> Kembali
                         </a>
                     </div>

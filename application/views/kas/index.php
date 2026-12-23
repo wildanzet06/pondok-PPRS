@@ -9,10 +9,10 @@
                 <div class="col-12 col-lg-5">
                     <div class="page-aksi">
                         <a href="<?= site_url('kas/export?' . http_build_query(array('bulan' => $bulan, 'tahun' => $tahun))); ?>"
-                           class="btn btn-success">
+                           class="btn btn-sekunder">
                             <i class="fas fa-file-csv"></i> Ekspor CSV
                         </a>
-                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-default">
+                        <a href="<?= site_url('pembayaran'); ?>" class="btn btn-sekunder">
                             <i class="fas fa-arrow-left"></i> Kembali
                         </a>
                     </div>
@@ -25,13 +25,13 @@
         <div class="container-fluid">
             <?php if ($this->session->flashdata('success')): ?>
                 <div class="alert alert-success alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= html_escape($this->session->flashdata('success')); ?>
                 </div>
             <?php endif; ?>
             <?php if ($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= html_escape($this->session->flashdata('error')); ?>
                 </div>
             <?php endif; ?>
@@ -130,8 +130,8 @@
                                     </small>
                                 </div>
                             </div>
-                            <div class="card-footer">
-                                <button type="submit" class="btn btn-success">
+                            <div class="card-footer bar-simpan">
+                                <button type="submit" class="btn btn-utama">
                                     <i class="fas fa-save"></i> Simpan
                                 </button>
                             </div>
@@ -166,14 +166,14 @@
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
-                                <table class="table table-sm table-striped mb-0">
+                                <table class="table table-sm table-striped mb-0 tabel-kartu-hp">
                                     <thead class="bg-light">
                                         <tr>
                                             <th>Tanggal</th>
                                             <th>Kategori</th>
                                             <th>Keterangan</th>
                                             <th class="text-right">Nominal</th>
-                                            <th class="text-center" style="width:56px"></th>
+                                            <th class="text-center" style="width:1%; white-space:nowrap"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -200,13 +200,28 @@
                                                         isset($r->dibuat_oleh_nama) ? $r->dibuat_oleh_nama : null
                                                     ); ?>
                                                 </td>
-                                                <td class="text-center">
-                                                    <?= form_open('kas/hapus', array('class' => 'd-inline', 'onsubmit' => "return confirm('Hapus transaksi ini?')")); ?>
+                                                <td class="aksi text-center">
+                                                    <div class="aksi-baris">
+                                                    <?php
+                                                    $judul_hapus = 'Hapus transaksi ' . $r->kategori . '?';
+                                                    $teks_hapus = 'Transaksi ' . ($r->jenis === 'masuk' ? 'pemasukan' : 'pengeluaran')
+                                                        . ' ' . date('d/m/Y', strtotime($r->tanggal))
+                                                        . ' sebesar Rp ' . number_format((float) $r->nominal, 0, ',', '.')
+                                                        . ' akan dihapus.';
+                                                    ?>
+                                                    <?= form_open('kas/hapus', array(
+                                                        'class' => 'd-inline',
+                                                        'data-konfirmasi' => html_escape($judul_hapus),
+                                                        'data-konfirmasi-teks' => html_escape($teks_hapus),
+                                                        'data-konfirmasi-label' => 'Hapus',
+                                                        'data-konfirmasi-batal' => 'Batal'
+                                                    )); ?>
                                                         <input type="hidden" name="id" value="<?= (int) $r->id; ?>">
-                                                        <button type="submit" class="btn btn-xs btn-danger" title="Hapus">
-                                                            <i class="fas fa-trash"></i>
+                                                        <button type="submit" class="btn btn-xs btn-bahaya" title="Hapus transaksi" aria-label="Hapus transaksi">
+                                                            <i class="fas fa-trash"></i> Hapus
                                                         </button>
                                                     <?= form_close(); ?>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>

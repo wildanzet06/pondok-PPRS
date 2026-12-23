@@ -40,6 +40,7 @@
             background: linear-gradient(90deg, #6A21EA 0%, #F524EF 100%);
         }
     </style>
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/tombol.css?v=<?= file_exists(FCPATH.'assets/app/css/tombol.css') ? filemtime(FCPATH.'assets/app/css/tombol.css') : APP_VERSION ?>">
 </head>
 
 <script type="text/javascript">

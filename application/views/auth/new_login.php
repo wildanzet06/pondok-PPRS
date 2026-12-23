@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/mystyle.css">
     <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/blue-gray-theme.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/tombol.css?v=<?= file_exists(FCPATH.'assets/app/css/tombol.css') ? filemtime(FCPATH.'assets/app/css/tombol.css') : APP_VERSION ?>">
 
     <title>Login #8</title>
 
@@ -182,6 +183,7 @@
     changeBg();
 </script>
 <script src="<?= base_url() ?>/assets/app/js/auth/login.js"></script>
+<script src="<?= base_url() ?>/assets/app/js/tombol.js?v=<?= file_exists(FCPATH.'assets/app/js/tombol.js') ? filemtime(FCPATH.'assets/app/js/tombol.js') : APP_VERSION ?>"></script>
 
 </body>
 </html>

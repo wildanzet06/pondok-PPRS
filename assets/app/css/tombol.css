@@ -1,0 +1,704 @@
+/* ============================================================
+   tombol.css — aturan tombol seluruh aplikasi (utamakan ponsel)
+   Dimuat paling akhir di semua header: admin, guru, siswa,
+   login, installer, dan halaman bergaya upstream.
+   ============================================================ */
+
+:root {
+    --tombol-utama: #047857;
+    --tombol-utama-tekan: #065F46;
+    --tombol-utama-nonaktif: #D1D5DB;
+    --tombol-teks-nonaktif: #4B5563;
+    --tombol-sekunder: #0B3D2C;
+    --tombol-sekunder-tekan: #E7F2EC;
+    --tombol-bahaya: #B91C1C;
+    --tombol-bahaya-tekan: #FEF2F2;
+    --tombol-tautan: #1D4ED8;
+    --tombol-garis: #DFE8E2;
+    --tombol-fokus: #FFD54A;
+}
+
+/* ------------------------------------------------------------------
+   Dasar & ukuran
+   ------------------------------------------------------------------ */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: .5rem .85rem;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: .01em;
+    vertical-align: middle;
+    transition: background-color .15s ease, border-color .15s ease,
+        color .15s ease, box-shadow .15s ease;
+}
+
+input.btn {
+    display: inline-block;
+}
+
+.btn-block {
+    display: flex;
+    width: 100%;
+}
+
+.btn i,
+.btn .fa,
+.btn .fas,
+.btn .far,
+.btn .fab,
+.btn .fa-fw {
+    margin-right: 0 !important;
+    line-height: 1;
+}
+
+.btn-sm,
+.btn-xs {
+    min-height: 34px;
+    padding: .35rem .65rem;
+    font-size: 14px;
+    border-radius: 10px;
+}
+
+.btn-lg {
+    min-height: 40px;
+    padding: .55rem 1rem;
+    font-size: 15px;
+}
+
+.btn-tool,
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: .25rem;
+}
+
+.btn-group > .btn {
+    min-height: 40px;
+}
+
+.btn:focus-visible,
+button:focus-visible,
+a.btn:focus-visible {
+    outline: 3px solid var(--tombol-fokus);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.btn:disabled,
+.btn.disabled,
+.btn[aria-disabled="true"] {
+    opacity: 1;
+}
+
+/* ------------------------------------------------------------------
+   Warna & keadaan
+   ------------------------------------------------------------------ */
+.btn-utama,
+.btn-primary,
+.btn-success {
+    background: var(--tombol-utama) !important;
+    border: 1px solid var(--tombol-utama) !important;
+    color: #fff !important;
+}
+
+.btn-utama:hover,
+.btn-utama:focus,
+.btn-utama:active,
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active {
+    background: var(--tombol-utama-tekan) !important;
+    border-color: var(--tombol-utama-tekan) !important;
+    color: #fff !important;
+}
+
+.btn-utama:disabled,
+.btn-utama.disabled,
+.btn-primary:disabled,
+.btn-primary.disabled,
+.btn-success:disabled,
+.btn-success.disabled {
+    background: var(--tombol-utama-nonaktif) !important;
+    border-color: var(--tombol-utama-nonaktif) !important;
+    color: var(--tombol-teks-nonaktif) !important;
+}
+
+.btn-sekunder,
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-info,
+.btn-outline-success,
+.btn-default,
+.btn-secondary,
+.btn-info,
+.btn-warning {
+    background: #fff !important;
+    border: 2px solid var(--tombol-sekunder) !important;
+    color: var(--tombol-sekunder) !important;
+}
+
+.btn-sekunder:hover,
+.btn-sekunder:focus,
+.btn-sekunder:active,
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus,
+.btn-outline-info:hover,
+.btn-outline-info:focus,
+.btn-outline-success:hover,
+.btn-outline-success:focus,
+.btn-default:hover,
+.btn-default:focus,
+.btn-secondary:hover,
+.btn-secondary:focus,
+.btn-info:hover,
+.btn-info:focus,
+.btn-warning:hover,
+.btn-warning:focus {
+    background: var(--tombol-sekunder-tekan) !important;
+    border-color: var(--tombol-sekunder) !important;
+    color: var(--tombol-sekunder) !important;
+}
+
+.btn-sekunder:disabled,
+.btn-sekunder.disabled,
+.btn-outline-primary:disabled,
+.btn-outline-secondary:disabled,
+.btn-outline-info:disabled,
+.btn-outline-success:disabled,
+.btn-default:disabled,
+.btn-secondary:disabled,
+.btn-info:disabled,
+.btn-warning:disabled {
+    background: #fff !important;
+    border-color: #D1D5DB !important;
+    color: #6B7280 !important;
+}
+
+.btn-bahaya,
+.btn-danger,
+.btn-outline-danger {
+    background: #fff !important;
+    border: 2px solid var(--tombol-bahaya) !important;
+    color: var(--tombol-bahaya) !important;
+}
+
+.btn-bahaya:hover,
+.btn-bahaya:focus,
+.btn-bahaya:active,
+.btn-danger:hover,
+.btn-danger:focus,
+.btn-danger:active,
+.btn-outline-danger:hover,
+.btn-outline-danger:focus,
+.btn-outline-danger:active {
+    background: var(--tombol-bahaya-tekan) !important;
+    border-color: var(--tombol-bahaya) !important;
+    color: var(--tombol-bahaya) !important;
+}
+
+.btn-bahaya:disabled,
+.btn-bahaya.disabled,
+.btn-danger:disabled,
+.btn-danger.disabled,
+.btn-outline-danger:disabled,
+.btn-outline-danger.disabled {
+    background: #fff !important;
+    border-color: #D1D5DB !important;
+    color: #6B7280 !important;
+}
+
+.btn-tautan,
+.btn-link {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--tombol-tautan) !important;
+    box-shadow: none !important;
+    padding-left: .35rem;
+    padding-right: .35rem;
+}
+
+.btn-tautan:hover,
+.btn-tautan:focus,
+.btn-link:hover,
+.btn-link:focus {
+    color: var(--tombol-tautan) !important;
+    text-decoration: underline;
+}
+
+.btn.sedang-proses,
+.btn.sedang-proses:hover {
+    opacity: .65;
+    pointer-events: none;
+}
+
+/* ------------------------------------------------------------------
+   Toolbar & baris aksi
+   ------------------------------------------------------------------ */
+.page-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+}
+
+.page-aksi > .btn,
+.page-aksi > .btn-group,
+.page-aksi > form,
+.page-aksi > .dropdown {
+    margin: 0 !important;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.page-aksi > form > .btn,
+.page-aksi > .dropdown > .btn {
+    width: 100%;
+}
+
+.content-header .text-right,
+.content-header .float-right,
+.content-header .pull-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.content-header .text-right > *,
+.content-header .float-right > *,
+.content-header .pull-right > * {
+    margin: 0 !important;
+}
+
+.card-header .card-tools {
+    gap: 8px;
+}
+
+.card-header .card-tools > * {
+    margin: 0 !important;
+}
+
+.aksi-baris {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.aksi-baris > .btn,
+.aksi-baris > form,
+.aksi-baris > .dropdown {
+    margin: 0 !important;
+}
+
+.aksi-baris > form > .btn {
+    width: 100%;
+}
+
+.form-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.form-aksi > * {
+    margin: 0 !important;
+}
+
+/* ------------------------------------------------------------------
+   Menu Lainnya (dropdown) & isi daftar
+   ------------------------------------------------------------------ */
+.dropdown-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    font-size: 14px;
+}
+
+.dropdown-menu .dropdown-item i {
+    margin-right: 0 !important;
+}
+
+.dropdown-menu .dropdown-item.text-danger,
+.dropdown-menu .dropdown-item.bahaya {
+    color: var(--tombol-bahaya) !important;
+    border-top: 1px solid #E5E7EB;
+    margin-top: 4px;
+    padding-top: 12px;
+}
+
+/* ------------------------------------------------------------------
+   Tabel: tombol aksi & kartu di ponsel
+   ------------------------------------------------------------------ */
+.table .btn {
+    white-space: nowrap;
+}
+
+.table .btn + .btn,
+.table .btn + form,
+.table form + .btn {
+    margin-left: 4px;
+}
+
+.table td .aksi-baris .btn + .btn,
+.table td .aksi-baris .btn + form,
+.table td .aksi-baris form + .btn {
+    margin-left: 0;
+}
+
+/* Label kartu diisi otomatis oleh tombol.js dari header tabel. */
+@media (max-width: 575.98px) {
+    table.tabel-kartu-hp {
+        display: block !important;
+        width: 100% !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    table.tabel-kartu-hp > thead {
+        display: none !important;
+    }
+
+    table.tabel-kartu-hp > tbody {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    table.tabel-kartu-hp > tbody > tr {
+        display: block !important;
+        width: 100% !important;
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--tombol-garis) !important;
+        border-radius: 12px;
+        background: #fff !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+    }
+
+    table.tabel-kartu-hp > tbody > tr.table-secondary {
+        background: #F3F6FA !important;
+    }
+
+    table.tabel-kartu-hp > tbody > tr > td {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        width: 100% !important;
+        border: 0 !important;
+        padding: 4px 0 !important;
+        text-align: right;
+        white-space: normal !important;
+        font-size: 14px;
+        background: transparent !important;
+    }
+
+    table.tabel-kartu-hp > tbody > tr > td::before {
+        content: attr(data-label);
+        flex: 0 0 40%;
+        text-align: left;
+        font-weight: 600;
+        color: #4B5563;
+    }
+
+    table.tabel-kartu-hp > tbody > tr > td.kartu-judul,
+    table.tabel-kartu-hp > tbody > tr > td[data-label="Aksi"],
+    table.tabel-kartu-hp > tbody > tr > td.aksi {
+        display: block !important;
+        text-align: left;
+    }
+
+    table.tabel-kartu-hp > tbody > tr > td.kartu-judul::before,
+    table.tabel-kartu-hp > tbody > tr > td[data-label="Aksi"]::before,
+    table.tabel-kartu-hp > tbody > tr > td.aksi::before,
+    table.tabel-kartu-hp > tbody > tr > td[data-label=""]::before {
+        display: none;
+    }
+
+    table.tabel-kartu-hp > tbody > tr > td.aksi,
+    table.tabel-kartu-hp > tbody > tr > td[data-label="Aksi"] {
+        padding-top: 8px !important;
+        margin-top: 6px;
+        border-top: 1px solid #EEF2F6 !important;
+    }
+
+    table.tabel-kartu-hp > tfoot {
+        display: none !important;
+    }
+
+    .dataTables_wrapper table.tabel-kartu-hp {
+        margin-bottom: 0 !important;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Form, modal, dan bar simpan
+   ------------------------------------------------------------------ */
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.modal-footer > .btn,
+.modal-footer > form {
+    margin: 0 !important;
+}
+
+.modal-header .close {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    opacity: .75;
+}
+
+.bar-simpan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.bar-simpan > * {
+    margin: 0 !important;
+}
+
+@media (max-width: 575.98px) {
+    .btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: .5rem .75rem;
+        font-size: 14px;
+    }
+
+    .btn-sm,
+    .btn-xs {
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    .btn-tool,
+    .btn-icon {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .page-aksi {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .page-aksi > * {
+        margin: 0 !important;
+        flex: none !important;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .page-aksi > .btn-utama,
+    .page-aksi > .btn-primary,
+    .page-aksi > .btn-success,
+    .page-aksi > :only-child {
+        grid-column: 1 / -1;
+    }
+
+    .page-aksi .btn,
+    .page-aksi .dropdown > .btn,
+    .page-aksi form > .btn,
+    .content-header .btn,
+    .card-footer .btn,
+    .modal-footer .btn {
+        width: 100%;
+        min-height: 48px;
+        font-size: 15px;
+    }
+
+    .card-header .card-tools .btn:not(.btn-icon):not(.btn-tool) {
+        min-height: 48px;
+        font-size: 15px;
+    }
+
+    .page-aksi .dropdown-menu.show {
+        position: fixed !important;
+        top: auto !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        transform: none !important;
+        border: 0 !important;
+        border-radius: 16px 16px 0 0 !important;
+        max-height: 70vh;
+        overflow-y: auto;
+        z-index: 1050;
+        padding: 6px 0 env(safe-area-inset-bottom, 0px);
+        box-shadow: 0 -8px 30px rgba(15, 23, 42, .22);
+    }
+
+    .page-aksi .dropdown-menu .dropdown-item,
+    .dropdown-menu .dropdown-item {
+        min-height: 48px;
+        font-size: 15px;
+        padding: .65rem 1rem;
+    }
+
+    .aksi-baris {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .aksi-baris > * {
+        margin: 0 !important;
+        flex: 1 1 40%;
+        min-width: 0;
+    }
+
+    .aksi-baris > form {
+        display: flex;
+    }
+
+    .aksi-baris > form > .btn,
+    .aksi-baris > .btn {
+        width: 100%;
+        min-height: 44px;
+        white-space: normal;
+    }
+
+    .modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .modal-footer > .btn,
+    .modal-footer > form,
+    .modal-footer > form > .btn {
+        width: 100%;
+        min-height: 48px;
+        margin: 0 !important;
+    }
+
+    .card-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .card-footer > .btn,
+    .card-footer > form,
+    .card-footer > form > .btn {
+        width: 100%;
+        margin: 0 !important;
+        min-height: 48px;
+    }
+
+    .bar-simpan {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+        padding: 10px 12px;
+        background: #fff;
+        border-top: 1px solid var(--tombol-garis);
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, .08);
+    }
+
+    .bar-simpan > * {
+        width: 100%;
+        min-height: 48px;
+        margin: 0 !important;
+    }
+
+    .bar-simpan > form > .btn,
+    .bar-simpan .btn {
+        width: 100%;
+        min-height: 48px;
+    }
+
+    .form-aksi {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .form-aksi > * {
+        width: 100%;
+        min-height: 48px;
+    }
+
+    .form-aksi > form > .btn {
+        width: 100%;
+    }
+
+    .table .btn,
+    .table .btn-sm,
+    .table .btn-xs {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    table.tabel-kartu-hp .btn {
+        white-space: normal;
+    }
+
+    table.tabel-kartu-hp td .form-control {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dropdown-menu {
+        border-radius: 12px;
+    }
+}
+
+/* Jaga tombol ujian CBT tidak berubah saat ujian berlangsung. */
+body.ujian-aktif .btn,
+.ujian-soal .btn {
+    min-height: revert;
+}

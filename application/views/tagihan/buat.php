@@ -8,7 +8,7 @@
                 </div>
                 <div class="col-12 col-lg-4">
                     <div class="page-aksi">
-                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-default">
+                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-sekunder">
                             <i class="fas fa-arrow-left"></i> Daftar Tagihan
                         </a>
                     </div>
@@ -22,7 +22,7 @@
 
             <?php if ($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= $this->session->flashdata('error'); ?>
                 </div>
             <?php endif; ?>
@@ -167,9 +167,9 @@
                                 </small>
                             </div>
                         </div>
-                        <div class="card-footer">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-magic"></i> Buat Tagihan
+                        <div class="card-footer bar-simpan">
+                            <button type="submit" class="btn btn-utama">
+                                <i class="fas fa-save"></i> Buat Tagihan
                             </button>
                         </div>
                         <?= form_close(); ?>
@@ -336,11 +336,22 @@
         sesuaikan();
 
         form.addEventListener('submit', function (e) {
+            if (form.dataset.terkirim === '1') {
+                e.preventDefault();
+                return;
+            }
+            if (form.dataset.dikonfirmasi === '1') {
+                delete form.dataset.dikonfirmasi;
+                return;
+            }
             if (!sasaranTermuat) {
                 e.preventDefault();
                 alert('Daftar siswa sasaran belum berhasil dimuat. Periksa pilihan unit/kelas dan coba lagi.');
                 return;
             }
+
+            e.preventDefault();
+            var submitter = e.submitter || null;
             var opt  = jenis.options[jenis.selectedIndex];
             var teks = opt.text.replace(/\s+/g, ' ').trim();
             var unitNama = unit ? unit.options[unit.selectedIndex].text : 'unit terpilih';
@@ -352,9 +363,30 @@
             var total = opt.getAttribute('data-seikhlas') === '1'
                 ? 'nominal ditentukan saat pembayaran'
                 : ('perkiraan total Rp ' + ((parseInt(nom.value, 10) || 0) * jumlahSiswa).toLocaleString('id-ID'));
-            if (!confirm('Buat "' + teks + '" untuk ' + jumlahSiswa + ' ' + targetNama +
-                ' di ' + unitNama + ' (' + total + ')? Siswa yang sudah memiliki tagihan sama akan dilewati.')) {
-                e.preventDefault();
+            var pesan = 'Buat "' + teks + '" untuk ' + jumlahSiswa + ' ' + targetNama +
+                ' di ' + unitNama + ' (' + total + ')? Siswa yang sudah memiliki tagihan sama akan dilewati.';
+
+            function lanjut(ya) {
+                if (!ya) return;
+                form.dataset.dikonfirmasi = '1';
+                if (typeof form.requestSubmit === 'function') {
+                    form.requestSubmit(submitter && submitter.form === form ? submitter : undefined);
+                } else {
+                    form.submit();
+                }
+            }
+
+            if (typeof window.tombolKonfirmasi === 'function') {
+                window.tombolKonfirmasi({
+                    title: 'Buat tagihan ini?',
+                    text: pesan,
+                    icon: 'question',
+                    confirmButtonColor: '#047857',
+                    confirmButtonText: 'Buat Tagihan',
+                    cancelButtonText: 'Batal'
+                }).then(lanjut);
+            } else {
+                lanjut(window.confirm(pesan));
             }
         });
     })();

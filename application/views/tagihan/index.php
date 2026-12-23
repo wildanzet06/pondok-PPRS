@@ -19,27 +19,27 @@ $qs_filter = http_build_query(array_filter($filter));
                 </div>
                 <div class="col-12 col-lg-7">
                     <div class="page-aksi">
-                        <a href="<?= site_url('tagihan/buat'); ?>" class="btn btn-primary">
+                        <a href="<?= site_url('tagihan/buat'); ?>" class="btn btn-utama">
                             <i class="fas fa-plus"></i> Buat Tagihan
                         </a>
                         <div class="dropdown">
-                            <button type="button" class="btn btn-outline-secondary dropdown-toggle"
+                            <button type="button" class="btn btn-sekunder dropdown-toggle"
                                     id="aksi-tagihan-lainnya" data-toggle="dropdown"
                                     aria-haspopup="true" aria-expanded="false">
                                 Lainnya
                             </button>
                             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="aksi-tagihan-lainnya">
                                 <a href="<?= site_url('pembayaran/export_tagihan?' . $qs_filter); ?>" class="dropdown-item">
-                                    <i class="fas fa-file-excel mr-2"></i>Ekspor daftar tagihan ke Excel
+                                    <i class="fas fa-file-excel"></i>Ekspor daftar tagihan ke Excel
                                 </a>
                                 <a href="<?= site_url('pembayaran/tunai'); ?>" class="dropdown-item">
-                                    <i class="fas fa-money-bill-wave mr-2"></i>Catat pembayaran tunai
+                                    <i class="fas fa-money-bill-wave"></i>Catat pembayaran tunai
                                 </a>
                                 <a href="<?= site_url('tagihan/jenis'); ?>" class="dropdown-item">
-                                    <i class="fas fa-tags mr-2"></i>Kelola jenis tagihan
+                                    <i class="fas fa-tags"></i>Kelola jenis tagihan
                                 </a>
                                 <a href="<?= site_url('tagihan/keringanan'); ?>" class="dropdown-item">
-                                    <i class="fas fa-hand-holding-heart mr-2"></i>Atur keringanan siswa
+                                    <i class="fas fa-hand-holding-heart"></i>Atur keringanan siswa
                                 </a>
                             </div>
                         </div>
@@ -54,13 +54,13 @@ $qs_filter = http_build_query(array_filter($filter));
 
             <?php if ($this->session->flashdata('success')): ?>
                 <div class="alert alert-success alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= $this->session->flashdata('success'); ?>
                 </div>
             <?php endif; ?>
             <?php if ($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= $this->session->flashdata('error'); ?>
                 </div>
             <?php endif; ?>
@@ -157,13 +157,11 @@ $qs_filter = http_build_query(array_filter($filter));
                             <div class="col-12 col-md-2">
                                 <div class="form-group mb-2">
                                     <label class="d-none d-md-block">&nbsp;</label>
-                                    <div class="d-flex">
-                                        <noscript>
-                                            <button type="submit" class="btn btn-primary btn-sm mr-2 flex-fill">
-                                                <i class="fas fa-filter"></i> Tampilkan
-                                            </button>
-                                        </noscript>
-                                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-default btn-sm flex-fill">Reset</a>
+                                    <div class="form-aksi">
+                                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-tautan btn-sm">Reset</a>
+                                        <button type="submit" class="btn btn-sekunder btn-sm">
+                                            <i class="fas fa-filter"></i> Tampilkan
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -197,7 +195,7 @@ $qs_filter = http_build_query(array_filter($filter));
             <!-- Tabel -->
             <div class="card card-outline card-primary">
                 <div class="card-body table-responsive">
-                    <table id="tableTagihan" class="table table-sm table-bordered table-striped w-100">
+                    <table id="tableTagihan" class="table table-sm table-bordered table-striped w-100 tabel-kartu-hp">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -262,12 +260,13 @@ $qs_filter = http_build_query(array_filter($filter));
                                         <?php endif; ?>
                                     </td>
                                     <td><?= $t->jatuh_tempo ? date('d/m/Y', strtotime($t->jatuh_tempo)) : '-'; ?></td>
-                                    <td class="text-nowrap">
+                                    <td class="aksi">
+                                        <div class="aksi-baris">
                                         <?php if ($t->status != 'lunas' && !$t->gratis): ?>
                                             <a href="<?= site_url('pembayaran/tunai?tagihan=' . (int) $t->id); ?>"
-                                               class="btn btn-success btn-xs"
+                                               class="btn btn-xs btn-sekunder"
                                                title="Catat pembayaran tunai" aria-label="Catat pembayaran tunai">
-                                                <i class="fas fa-money-bill-wave"></i>
+                                                <i class="fas fa-money-bill-wave"></i> Catat tunai
                                             </a>
                                         <?php endif; ?>
                                             <?php
@@ -284,30 +283,52 @@ $qs_filter = http_build_query(array_filter($filter));
                                             ?>
                                             <?php if ($wa_aktif): ?>
                                                 <a href="<?= $wa_link !== '' ? $wa_link : $wa_tanpa_nomor; ?>" target="_blank" rel="noopener"
-                                                   class="btn btn-outline-success btn-xs"
-                                                   title="<?= $wa_link !== '' ? 'Kirim pengingat WhatsApp' : 'Pilih kontak wali di WhatsApp (no. HP belum diisi)'; ?>">
-                                                    <i class="fab fa-whatsapp"></i> WA
+                                                   class="btn btn-xs btn-sekunder"
+                                                   title="<?= $wa_link !== '' ? 'Kirim pengingat WhatsApp' : 'Pilih kontak wali di WhatsApp (no. HP belum diisi)'; ?>"
+                                                   aria-label="Kirim WhatsApp">
+                                                    <i class="fab fa-whatsapp"></i> Kirim WhatsApp
                                                 </a>
                                                 <?php if ($wa_link === ''): ?>
-                                                    <button type="button" class="btn btn-outline-info btn-xs"
+                                                    <button type="button" class="btn btn-xs btn-sekunder"
                                                             onclick="isiHpWa(<?= (int) $t->siswa_id; ?>, '<?= html_escape(addslashes($t->nama)); ?>')"
-                                                            title="Isi no. HP wali agar WA terkirim langsung">
-                                                        <i class="fas fa-phone"></i> HP
+                                                            title="Isi no. HP wali agar WA terkirim langsung"
+                                                            aria-label="Isi no. HP wali">
+                                                        <i class="fas fa-phone"></i> Isi no. HP
                                                     </button>
                                                 <?php endif; ?>
                                             <?php endif; ?>
                                         <?php if (($t->status == 'belum' || $t->gratis) && (int) $t->terbayar === 0 && (int) $t->pending_manual === 0 && empty($t->seikhlasnya)): ?>
-                                            <button type="button" class="btn btn-warning btn-xs"
+                                            <button type="button" class="btn btn-xs btn-sekunder"
                                                     onclick="ubahDiskon(<?= (int) $t->id; ?>, <?= (int) $t->nominal; ?>, <?= (int) $t->diskon; ?>, '<?= html_escape(addslashes($t->nama)); ?>')"
                                                     title="Atur diskon tagihan" aria-label="Atur diskon tagihan">
-                                                <i class="fas fa-percent"></i>
+                                                <i class="fas fa-percent"></i> Atur diskon
                                             </button>
                                         <?php endif; ?>
                                         <?php if ((int) $t->jml_pembayaran === 0): ?>
-                                            <?= form_open('tagihan/hapus/' . (int) $t->id, array('class' => 'd-inline', 'onsubmit' => "return confirm('Hapus tagihan ini?')")); ?>
-                                                <button type="submit" class="btn btn-danger btn-xs"><i class="fas fa-trash"></i></button>
+                                            <?php
+                                            $periode_hapus = $t->periode_bulan
+                                                ? ($t->periode_bulan . ' ' . $t->periode_tahun)
+                                                : ($t->keterangan ? $t->keterangan : '');
+                                            $judul_hapus = 'Hapus tagihan ' . $t->nama . '?';
+                                            $teks_hapus = 'Tagihan ' . $t->jenis_nama
+                                                . ($periode_hapus !== '' ? ' ' . $periode_hapus : '')
+                                                . ' akan dihapus.';
+                                            ?>
+                                            <?= form_open('tagihan/hapus/' . (int) $t->id, array(
+                                                'class' => 'd-inline',
+                                                'data-konfirmasi' => html_escape($judul_hapus),
+                                                'data-konfirmasi-teks' => html_escape($teks_hapus),
+                                                'data-konfirmasi-label' => 'Hapus',
+                                                'data-konfirmasi-batal' => 'Batal'
+                                            )); ?>
+                                                <button type="submit" class="btn btn-xs btn-bahaya"
+                                                        title="Hapus tagihan <?= html_escape($t->nama); ?>"
+                                                        aria-label="Hapus tagihan <?= html_escape($t->nama); ?>">
+                                                    <i class="fas fa-trash"></i> Hapus
+                                                </button>
                                             <?= form_close(); ?>
                                         <?php endif; ?>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -331,55 +352,86 @@ $qs_filter = http_build_query(array_filter($filter));
 
     // Ubah diskon satu tagihan: isi sama dengan nominal tagihan = gratis
     function ubahDiskon(id, nominal, diskon, nama) {
-        var teks = 'Diskon untuk ' + nama + ' (Rp)\n' +
-                   'Nominal tagihan: Rp ' + nominal.toLocaleString('id-ID') + '\n' +
-                   'Isi ' + nominal + ' untuk GRATIS, atau 0 untuk menghapus diskon.';
-        var nilai = prompt(teks, diskon);
-        if (nilai === null) return;
-        nilai = String(nilai).replace(/\D/g, '');
-        if (nilai === '') { alert('Isi angka diskon.'); return; }
+        var teks = 'Nominal tagihan: Rp ' + nominal.toLocaleString('id-ID') +
+                   '. Isi ' + nominal + ' untuk GRATIS, atau 0 untuk menghapus diskon.';
+        var janji = (typeof window.tombolTanya === 'function')
+            ? window.tombolTanya({
+                title: 'Atur diskon ' + nama,
+                text: teks,
+                input: 'text',
+                inputValue: diskon,
+                inputPlaceholder: 'Contoh: ' + nominal,
+                inputValidator: function (v) {
+                    if (!v || String(v).replace(/\D/g, '') === '') return 'Isi angka diskon.';
+                },
+                confirmButtonText: 'Simpan',
+                cancelButtonText: 'Batal'
+            })
+            : Promise.resolve(prompt('Diskon untuk ' + nama + ' (Rp)\n' + teks, diskon));
 
-        var form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '<?= site_url('tagihan/ubah_diskon/'); ?>' + id;
+        janji.then(function (nilai) {
+            if (nilai === null || nilai === undefined) return;
+            nilai = String(nilai).replace(/\D/g, '');
+            if (nilai === '') { alert('Isi angka diskon.'); return; }
 
-        function tambah(nama, isi) {
-            var el = document.createElement('input');
-            el.type = 'hidden'; el.name = nama; el.value = isi;
-            form.appendChild(el);
-        }
-        tambah('diskon', nilai);
-        tambah('qs', '<?= $qs_filter; ?>');
-        tambah('<?= $this->security->get_csrf_token_name(); ?>', '<?= $this->security->get_csrf_hash(); ?>');
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '<?= site_url('tagihan/ubah_diskon/'); ?>' + id;
 
-        document.body.appendChild(form);
-        form.submit();
+            function tambah(namaInput, isi) {
+                var el = document.createElement('input');
+                el.type = 'hidden'; el.name = namaInput; el.value = isi;
+                form.appendChild(el);
+            }
+            tambah('diskon', nilai);
+            tambah('qs', '<?= $qs_filter; ?>');
+            tambah('<?= $this->security->get_csrf_token_name(); ?>', '<?= $this->security->get_csrf_hash(); ?>');
+
+            document.body.appendChild(form);
+            form.submit();
+        });
     }
 
     // Isi no. HP wali supaya tombol WA mengirim langsung ke kontak yang benar.
     function isiHpWa(id, nama) {
-        var nilai = prompt('No. HP/WhatsApp wali ' + nama + ':\n(contoh: 081234567890)', '');
-        if (nilai === null) return;
-        nilai = String(nilai).replace(/\D/g, '');
-        if (nilai.length < 8 || nilai.length > 15) {
-            alert('No. HP harus 8-15 digit angka.');
-            return;
-        }
+        var janji = (typeof window.tombolTanya === 'function')
+            ? window.tombolTanya({
+                title: 'Isi no. HP wali ' + nama,
+                text: 'Nomor WhatsApp wali agar pengingat tagihan terkirim langsung.',
+                input: 'tel',
+                inputPlaceholder: '081234567890',
+                inputValidator: function (v) {
+                    var angka = String(v || '').replace(/\D/g, '');
+                    if (angka.length < 8 || angka.length > 15) return 'No. HP harus 8-15 digit angka.';
+                },
+                confirmButtonText: 'Simpan',
+                cancelButtonText: 'Batal'
+            })
+            : Promise.resolve(prompt('No. HP/WhatsApp wali ' + nama + ':\n(contoh: 081234567890)', ''));
 
-        var form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '<?= site_url('tagihan/simpan_hp/'); ?>' + id;
+        janji.then(function (nilai) {
+            if (nilai === null || nilai === undefined) return;
+            nilai = String(nilai).replace(/\D/g, '');
+            if (nilai.length < 8 || nilai.length > 15) {
+                alert('No. HP harus 8-15 digit angka.');
+                return;
+            }
 
-        function tambah(namaInput, isi) {
-            var el = document.createElement('input');
-            el.type = 'hidden'; el.name = namaInput; el.value = isi;
-            form.appendChild(el);
-        }
-        tambah('hp', nilai);
-        tambah('qs', '<?= $qs_filter; ?>');
-        tambah('<?= $this->security->get_csrf_token_name(); ?>', '<?= $this->security->get_csrf_hash(); ?>');
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '<?= site_url('tagihan/simpan_hp/'); ?>' + id;
 
-        document.body.appendChild(form);
-        form.submit();
+            function tambah(namaInput, isi) {
+                var el = document.createElement('input');
+                el.type = 'hidden'; el.name = namaInput; el.value = isi;
+                form.appendChild(el);
+            }
+            tambah('hp', nilai);
+            tambah('qs', '<?= $qs_filter; ?>');
+            tambah('<?= $this->security->get_csrf_token_name(); ?>', '<?= $this->security->get_csrf_hash(); ?>');
+
+            document.body.appendChild(form);
+            form.submit();
+        });
     }
 </script>

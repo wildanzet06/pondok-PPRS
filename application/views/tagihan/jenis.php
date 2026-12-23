@@ -12,7 +12,7 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                 </div>
                 <div class="col-12 col-lg-4">
                     <div class="page-aksi">
-                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-default">
+                        <a href="<?= site_url('tagihan'); ?>" class="btn btn-sekunder">
                             <i class="fas fa-arrow-left"></i> Daftar Tagihan
                         </a>
                     </div>
@@ -26,13 +26,13 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
 
             <?php if ($this->session->flashdata('success')): ?>
                 <div class="alert alert-success alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= $this->session->flashdata('success'); ?>
                 </div>
             <?php endif; ?>
             <?php if ($this->session->flashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">&times;</button>
                     <?= $this->session->flashdata('error'); ?>
                 </div>
             <?php endif; ?>
@@ -152,11 +152,9 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                                 <label class="form-check-label" for="aktif">Aktif (muncul saat membuat tagihan)</label>
                             </div>
                         </div>
-                        <div class="card-footer">
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
-                            <?php if ($e): ?>
-                                <a href="<?= site_url('tagihan/jenis'); ?>" class="btn btn-default">Batal</a>
-                            <?php endif; ?>
+                        <div class="card-footer bar-simpan form-aksi">
+                            <a href="<?= site_url('tagihan/jenis'); ?>" class="btn btn-sekunder">Batal</a>
+                            <button type="submit" class="btn btn-utama"><i class="fas fa-save"></i> Simpan</button>
                         </div>
                         <?= form_close(); ?>
                     </div>
@@ -166,7 +164,7 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                 <div class="col-md-8">
                     <div class="card">
                         <div class="card-body table-responsive">
-                            <table class="table table-bordered table-striped">
+                            <table class="table table-bordered table-striped tabel-kartu-hp">
                                 <thead>
                                     <tr>
                                         <th>Kode</th>
@@ -236,25 +234,35 @@ $rp = function ($n) { return 'Rp ' . number_format((float) $n, 0, ',', '.'); };
                                                 <?php endif; ?>
                                             </td>
                                             <td><?= (int) $j->jml_tagihan; ?> tagihan</td>
-                                            <td class="text-nowrap">
+                                            <td class="aksi text-nowrap">
+                                                <div class="aksi-baris">
                                                 <a href="<?= site_url('tagihan/jenis?edit=' . (int) $j->id); ?>"
-                                                   class="btn btn-warning btn-xs"
+                                                   class="btn btn-xs btn-sekunder"
                                                    title="Edit jenis tagihan" aria-label="Edit jenis tagihan">
-                                                    <i class="fas fa-edit"></i>
+                                                    <i class="fas fa-edit"></i> Edit
                                                 </a>
                                                 <?php
                                                 $dipakai = (int) $j->jml_tagihan > 0;
-                                                $pesan = $dipakai
-                                                    ? 'Jenis ini sudah dipakai ' . (int) $j->jml_tagihan . ' tagihan. Klik OK untuk menonaktifkannya (data lama tetap tersimpan).'
-                                                    : 'Hapus jenis tagihan ini?';
                                                 $judul_aksi = $dipakai ? 'Nonaktifkan jenis tagihan' : 'Hapus jenis tagihan';
+                                                $judul_konfirmasi = $judul_aksi . ' ' . $j->nama . '?';
+                                                $teks_konfirmasi = $dipakai
+                                                    ? ('Jenis ini sudah dipakai ' . (int) $j->jml_tagihan . ' tagihan. Data lama tetap tersimpan dan jenis tidak muncul saat membuat tagihan baru.')
+                                                    : ('Jenis tagihan ' . $j->nama . ' akan dihapus.');
+                                                $label_konfirmasi = $dipakai ? 'Nonaktifkan' : 'Hapus';
                                                 ?>
-                                                <?= form_open('tagihan/jenis_hapus/' . (int) $j->id, array('class' => 'd-inline', 'onsubmit' => "return confirm(" . json_encode($pesan) . ")")); ?>
-                                                    <button type="submit" class="btn btn-<?= $dipakai ? 'warning' : 'danger'; ?> btn-xs"
+                                                <?= form_open('tagihan/jenis_hapus/' . (int) $j->id, array(
+                                                    'class' => 'd-inline',
+                                                    'data-konfirmasi' => html_escape($judul_konfirmasi),
+                                                    'data-konfirmasi-teks' => html_escape($teks_konfirmasi),
+                                                    'data-konfirmasi-label' => $label_konfirmasi,
+                                                    'data-konfirmasi-batal' => 'Batal'
+                                                )); ?>
+                                                    <button type="submit" class="btn btn-<?= $dipakai ? 'sekunder' : 'bahaya'; ?> btn-xs"
                                                             title="<?= $judul_aksi; ?>" aria-label="<?= $judul_aksi; ?>">
-                                                        <i class="fas fa-<?= $dipakai ? 'ban' : 'trash'; ?>"></i>
+                                                        <i class="fas fa-<?= $dipakai ? 'ban' : 'trash'; ?>"></i> <?= $label_konfirmasi; ?>
                                                     </button>
                                                 <?= form_close(); ?>
+                                                </div>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
